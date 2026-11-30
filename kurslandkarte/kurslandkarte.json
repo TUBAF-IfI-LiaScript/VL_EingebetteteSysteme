@@ -1,5 +1,5 @@
 {
- "stand": "26.11.2026",
+ "stand": "30.11.2026",
  "version": "0.5.2",
  "kurs": {
   "basis": "https://liascript.github.io/course/?https://raw.githubusercontent.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/master/",
@@ -355,7 +355,7 @@
    "wann": "KW 48 · 23.–27.11.",
    "wann_kurz": "KW 48",
    "leitfrage": "Wie merkt sich eine Schaltung etwas?",
-   "freigegeben": false,
+   "freigegeben": true,
    "status": "ausgearbeitet",
    "block": 2,
    "pdf": "../pdf/06_FlipFlops.pdf",
