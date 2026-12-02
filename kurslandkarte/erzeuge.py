@@ -64,7 +64,7 @@ TERMINE = [
 assert len(TERMINE) == ANZAHL
 
 # ---- Freigabe: Begriffe einer Vorlesung erscheinen erst nach ihr in der Karte.
-FREIGEGEBEN = {0, 1, 2, 3, 4, 5, 6}
+FREIGEGEBEN = {0, 1, 2, 3, 4, 5, 6, 7, 8}
 
 # ---- Leitfragen
 LEITFRAGE = {
@@ -463,5 +463,5 @@ for v in range(ANZAHL):
 kern.erzeuge(
     repo=REPO, kurs=KURS, termine=T, bloecke=BLOECKE, linien=LINIEN,
     begriffe=B, beziehungen=R, faeden=F, anwendungen=A, leitfragen=LEITFRAGE, freigegeben=FREIGEGEBEN,
-    karte="kurslandkarte", startseite="index.html", pdf_ordner="pdf", pdf_termine={0, 1, 2, 3, 4, 5, 6},
+    karte="kurslandkarte", startseite="index.html", pdf_ordner="pdf", pdf_termine={0, 1, 2, 3, 4, 5, 6, 7, 8},
 )
