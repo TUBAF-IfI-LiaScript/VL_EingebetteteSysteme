@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.1
+version:  0.1.3
 language: de
 narrator: Deutsch Female
 
@@ -93,6 +93,145 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 ```
 
 ---------------------------------------------------------------------
+
+## Rückblick: Spalten- und Zeilendominanz
+
+    --{{0}}--
+In der ersten Übung hat die Reduktion der Primimplikantentafel die meisten Fragen aufgeworfen. Wir nehmen deshalb ein kleines Beispiel und legen Tafel und KV-Diagramm nebeneinander.
+
+                              {{0-1}}
+*******************************************************************
+
+$f(a,b,c,d) = \sum m(1,3,6,7,8,9)$ hat fünf Primimplikanten, alle mit drei Literalen, also gleich teuer:
+
+<table>
+<tr>
+<td>
+
+<!-- data-type="none" style="table-layout: fixed; min-width:380px; max-width:420px;"-->
+|       | $m_1$ | $m_3$ | $m_6$ | $m_7$ | $m_8$ | $m_9$ |
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| $P_1$ | x     |       |       |       |       | x     |
+| $P_2$ |       | x     |       | x     |       |       |
+| $P_3$ | x     | x     |       |       |       |       |
+| $P_4$ |       |       | x     | x     |       |       |
+| $P_5$ |       |       |       |       | x     | x     |
+
+</td>
+<td>
+
+![KV-Diagramm mit den fünf Primimplikanten, die eine Kette bilden: P5 über m8 und m9, P1 über m9 und m1, P3 über m1 und m3, P2 über m3 und m7, P4 über m7 und m6](./images/08_StandardSchaltwerke/dominanz_1.svg)<!-- style="width: 420px; max-width: 100%;" -->
+
+</td>
+</tr>
+</table>
+
+
+So lesen wir die Tafel:
+
++ **Spalte = Feld im KV = Pflicht.** Jeder Minterm muss von mindestens einem gewählten Primimplikanten überdeckt werden. Die Kreuze sind die Möglichkeiten dafür: $m_7 = \{P_2, P_4\}$.
++ **Zeile = Block im KV = Angebot.** Die Kreuze sind die Minterme, die der Block überdeckt: $P_1 = \{m_1, m_9\}$.
+
+Jede Zeile hat zwei Kreuze, keine ist in einer anderen enthalten. Mit Zeilendominanz kommt man hier also noch nicht weiter.
+
+*******************************************************************
+
+    --{{1}}--
+Spaltendominanz: Eine Spalte, die alle Kreuze einer anderen Spalte enthält, ist leichter zu erfüllen und fällt weg. Gestrichen wird also die größere Spalte.
+
+                              {{1-2}}
+*******************************************************************
+
+**Schritt 1: Spaltendominanz** – gestrichen wird die **größere** Spalte
+
+$m_6 = \{P_4\} \subseteq m_7 = \{P_2, P_4\}$ und $m_8 = \{P_5\} \subseteq m_9 = \{P_1, P_5\}$ $\Rightarrow$ $m_7$ und $m_9$ streichen.
+
+<table>
+<tr>
+<td>
+
+<!-- data-type="none" style="table-layout: fixed; min-width:240px; max-width:300px;"-->
+|       | $m_1$ | $m_3$ | $m_6$ | $m_8$ |
+| ----- | ----- | ----- | ----- | ----- |
+| $P_1$ | x     |       |       |       |
+| $P_2$ |       | x     |       |       |
+| $P_3$ | x     | x     |       |       |
+| $P_4$ |       |       | x     |       |
+| $P_5$ |       |       |       | x     |
+
+</td>
+<td>
+
+![KV-Diagramm: In jedem Feld stehen die überdeckenden Blöcke. m6 und m8 haben nur einen Block (blau), m7 und m9 werden gestrichen (grau)](./images/08_StandardSchaltwerke/dominanz_2.svg)<!-- style="width: 420px; max-width: 100%;" -->
+
+</td>
+</tr>
+</table>
+
+
+Jetzt haben $P_1$ und $P_2$ nur noch ein Kreuz, $P_3$ hat zwei.
+
+
+*******************************************************************
+
+    --{{2}}--
+Zeilendominanz: Ein Block, der alle noch offenen Felder eines anderen gleich teuren Blocks überdeckt, macht diesen überflüssig. Gestrichen wird die kleinere Zeile.
+
+                              {{2-3}}
+*******************************************************************
+
+**Schritt 2: Zeilendominanz** – gestrichen wird die **kleinere** Zeile
+
+$P_1 = \{m_1\} \subseteq P_3 = \{m_1, m_3\}$ und $P_2 = \{m_3\} \subseteq P_3$ $\Rightarrow$ $P_1$ und $P_2$ streichen.
+
+<table>
+<tr>
+<td>
+
+<!-- data-type="none" style="table-layout: fixed; min-width:240px; max-width:300px;"-->
+|       | $m_1$ | $m_3$ | $m_6$ | $m_8$ |
+| ----- | ----- | ----- | ----- | ----- |
+| $P_3$ | x     | x     |       |       |
+| $P_4$ |       |       | x     |       |
+| $P_5$ |       |       |       | x     |
+
+</td>
+<td>
+
+![KV-Diagramm: P3 überdeckt die offenen Felder m1 und m3, die gestrichelten Blöcke P1 und P2 nur je eines](./images/08_StandardSchaltwerke/dominanz_3.svg)<!-- style="width: 420px; max-width: 100%;" -->
+
+</td>
+</tr>
+</table>
+
+
+Jetzt steht in jeder Spalte genau ein Kreuz: $P_3$, $P_4$ und $P_5$ sind essentiell.
+
+*******************************************************************
+
+    --{{3}}--
+Ergebnis: drei Terme statt der fünf Primimplikanten. Ohne die Spaltendominanz hätte die Zeilendominanz nicht gegriffen, weil am Anfang jede Zeile genau zwei Kreuze hatte.
+
+                                {{3}}
+*******************************************************************
+
+**Ergebnis**
+
+![KV-Diagramm mit der minimalen Überdeckung aus P3, P4 und P5](./images/08_StandardSchaltwerke/dominanz_4.svg)<!-- style="width: 420px; max-width: 100%;" -->
+
+$$
+f = \overline{a}\,\overline{b}d + \overline{a}bc + a\overline{b}\,\overline{c}
+$$
+
+Die beiden Regeln arbeiten sich zu: Die Spaltendominanz macht Zeilen kürzer, erst dadurch ist eine Zeile in einer anderen enthalten.
+
+> **Merke:** Spalte = Pflicht, gestrichen wird die **größere** Spalte (sie wird mit erfüllt). Zeile = Angebot, gestrichen wird die **kleinere** Zeile (ein anderer Block kann dasselbe und mehr), sofern sie nicht billiger ist.
+>
+> Spaltendominanz streicht Pflichten, die mit erfüllt werden. Zeilendominanz streicht Angebote, die ein anderes übertrifft. Danach zeigt eine Spalte mit nur einem Kreuz einen essentiellen Primimplikanten. Man wiederholt das, bis die Tafel leer ist.
+>
+> Im Beispiel: $P_4$ und $P_5$ sind von Anfang an essentiell ($m_6$, $m_8$), $P_3$ erst nach der Zeilendominanz (sekundär essentiell).
+
+*******************************************************************
 
 ## Ampelsteuerung
 
@@ -422,17 +561,6 @@ Die Ampel hatte vier Zustände in der Reihenfolge 00, 01, 10, 11 und dann wieder
 
 Schauen Sie noch einmal auf die Zustandskodierung der Ampel: Rot = 00, Rot-Gelb = 01, Grün = 10, Gelb = 11, danach wieder Rot = 00. Die Ampel **zählt** von 0 bis 3 und beginnt von vorn. Sie zählt weiter, wenn $E$ gleich dem niederwertigen Bit $F$ ist, sonst bleibt sie stehen. Die Ampel ist also ein 2-Bit-Zähler mit einer besonderen Weiterschaltbedingung.
 
-Ein Zähler soll die Zahlen von 0 bis 15 durchlaufen. Jedes Flip-Flop speichert ein Bit.
-
-**Wie viele Flip-Flops braucht der Zähler mindestens?**
-
-[[4]]
-***************************************************************
-
-Der Zähler muss sich 16 verschiedene Zustände merken. Mit $n$ Flip-Flops lassen sich $2^n$ Zustände unterscheiden, also reichen $n = 4$: $2^4 = 16$. Die Ampel kam mit 2 Flip-Flops für 4 Zustände aus.
-
-***************************************************************
-
 **Das gemeinsame Muster**
 
 Jedes Schaltwerk aus VL 07 besteht aus Flip-Flops, die den Zustand speichern, und einem Schaltnetz davor, das aus Zustand und Eingängen den **nächsten Wert** berechnet. Mit jeder Taktflanke übernehmen die Flip-Flops diesen Wert.
@@ -550,31 +678,6 @@ Vier Register teilen sich die Datenleitungen und den Takt. Eine **Adresse** legt
 + **Schreiben:** Ein **Dekodierer** macht aus der 2-Bit-Schreibadresse vier Leitungen WE0 … WE3, von denen genau eine aktiv ist. Nur das ausgewählte Register übernimmt beim Takt die Daten. Der Eingang EN des Dekodierers schaltet alle vier Leitungen ab, wenn nicht geschrieben werden soll.
 + **Lesen:** Ein **Multiplexer** schaltet den Inhalt des Registers, das die Leseadresse angibt, auf den Ausgang.
 
-<!--
-style="width: 80%; min-width: 420px; max-width: 720px;"
--->
-```ascii
-                                      +----+
-              +-------- WE0 --------->| R0 +------------->+-----+
-              |                       +----+              |     |
-          +---+----+                                      |     |
-          |        |                  +----+              |     |
- Adresse  |  Deko- +------ WE1 ------>| R1 +------------->|     |
- -------->|  dierer|                  +----+              |     |
-          |        |                                      | MUX +----> gelesen
- -------->|        |                  +----+              |     |
- Schreiben|        +------ WE2 ------>| R2 +------------->|     |
-          |        |                  +----+              |     |
-          +---+----+                                      |     |
-              |                       +----+              |     |
-              +-------- WE3 --------->| R3 +------------->+--+--+
-                                      +----+                 ^
-                                                             |
-      Daten und Takt gehen an alle Register            Leseadresse     .
-```
-
-Der Kasten „Register“ ist die Schaltung aus Schritt 2, der Kasten „2-zu-4-Dekodierer“ ein Dekodierer aus UND- und NICHT-Gattern wie in VL 05. Schreiben Sie zum Beispiel 9 in R2: Schreibadresse 2, Daten 1001, Schreiben ein, dann einmal takten. Lesen Sie danach verschiedene Register über die Leseadresse aus.
-
 ``` json @DigiSim.evalJson
 {"router":"manhattan","devices":{"wadr":{"type":"NumEntry","label":"Schreibadresse","bits":2,"numbase":"dec","propagation":0,"position":{"x":0,"y":20}},"we":{"type":"Button","label":"Schreiben","propagation":0,"position":{"x":0,"y":90}},"d":{"type":"NumEntry","label":"Daten","bits":4,"numbase":"bin","propagation":0,"position":{"x":0,"y":190}},"clk":{"type":"Button","label":"Takt","propagation":0,"position":{"x":0,"y":270}},"dec":{"type":"Subcircuit","celltype":"2-zu-4-Dekodierer","propagation":0,"position":{"x":130,"y":30}},"radr":{"type":"NumEntry","label":"Leseadresse","bits":2,"numbase":"dec","propagation":0,"position":{"x":520,"y":0}},"mux":{"type":"Mux","bits":{"in":4,"sel":2},"propagation":0,"position":{"x":630,"y":120}},"out":{"type":"NumDisplay","label":"gelesen","bits":4,"numbase":"bin","propagation":0,"position":{"x":720,"y":140}},"r0":{"type":"Subcircuit","celltype":"Register","label":"R0","propagation":0,"position":{"x":310,"y":10}},"v0":{"type":"NumDisplay","label":"R0","bits":4,"numbase":"bin","propagation":0,"position":{"x":490,"y":40}},"r1":{"type":"Subcircuit","celltype":"Register","label":"R1","propagation":0,"position":{"x":310,"y":98}},"v1":{"type":"NumDisplay","label":"R1","bits":4,"numbase":"bin","propagation":0,"position":{"x":490,"y":128}},"r2":{"type":"Subcircuit","celltype":"Register","label":"R2","propagation":0,"position":{"x":310,"y":186}},"v2":{"type":"NumDisplay","label":"R2","bits":4,"numbase":"bin","propagation":0,"position":{"x":490,"y":216}},"r3":{"type":"Subcircuit","celltype":"Register","label":"R3","propagation":0,"position":{"x":310,"y":274}},"v3":{"type":"NumDisplay","label":"R3","bits":4,"numbase":"bin","propagation":0,"position":{"x":490,"y":304}}},"connectors":[{"from":{"id":"wadr","port":"out"},"to":{"id":"dec","port":"A"}},{"from":{"id":"we","port":"out"},"to":{"id":"dec","port":"EN"}},{"from":{"id":"radr","port":"out"},"to":{"id":"mux","port":"sel"}},{"from":{"id":"mux","port":"out"},"to":{"id":"out","port":"in"}},{"from":{"id":"d","port":"out"},"to":{"id":"r0","port":"D"}},{"from":{"id":"dec","port":"y0"},"to":{"id":"r0","port":"WE"}},{"from":{"id":"clk","port":"out"},"to":{"id":"r0","port":"Takt"}},{"from":{"id":"r0","port":"Q"},"to":{"id":"v0","port":"in"}},{"from":{"id":"r0","port":"Q"},"to":{"id":"mux","port":"in0"}},{"from":{"id":"d","port":"out"},"to":{"id":"r1","port":"D"}},{"from":{"id":"dec","port":"y1"},"to":{"id":"r1","port":"WE"}},{"from":{"id":"clk","port":"out"},"to":{"id":"r1","port":"Takt"}},{"from":{"id":"r1","port":"Q"},"to":{"id":"v1","port":"in"}},{"from":{"id":"r1","port":"Q"},"to":{"id":"mux","port":"in1"}},{"from":{"id":"d","port":"out"},"to":{"id":"r2","port":"D"}},{"from":{"id":"dec","port":"y2"},"to":{"id":"r2","port":"WE"}},{"from":{"id":"clk","port":"out"},"to":{"id":"r2","port":"Takt"}},{"from":{"id":"r2","port":"Q"},"to":{"id":"v2","port":"in"}},{"from":{"id":"r2","port":"Q"},"to":{"id":"mux","port":"in2"}},{"from":{"id":"d","port":"out"},"to":{"id":"r3","port":"D"}},{"from":{"id":"dec","port":"y3"},"to":{"id":"r3","port":"WE"}},{"from":{"id":"clk","port":"out"},"to":{"id":"r3","port":"Takt"}},{"from":{"id":"r3","port":"Q"},"to":{"id":"v3","port":"in"}},{"from":{"id":"r3","port":"Q"},"to":{"id":"mux","port":"in3"}}],"subcircuits":{"Register":{"devices":{"d":{"type":"Input","net":"D","bits":4,"label":"D","position":{"x":0,"y":90}},"we":{"type":"Input","net":"WE","bits":1,"label":"WE","position":{"x":0,"y":0}},"clk":{"type":"Input","net":"Takt","bits":1,"label":"Takt","position":{"x":0,"y":190}},"mux":{"type":"Mux","bits":{"in":4,"sel":1},"propagation":0,"position":{"x":160,"y":60}},"ff":{"type":"Dff","bits":4,"initial":"0000","propagation":1,"polarity":{"clock":true},"position":{"x":300,"y":70}},"q":{"type":"Output","net":"Q","bits":4,"label":"Q","position":{"x":480,"y":75}}},"connectors":[{"from":{"id":"ff","port":"out"},"to":{"id":"mux","port":"in0"}},{"from":{"id":"d","port":"out"},"to":{"id":"mux","port":"in1"}},{"from":{"id":"we","port":"out"},"to":{"id":"mux","port":"sel"}},{"from":{"id":"mux","port":"out"},"to":{"id":"ff","port":"in"}},{"from":{"id":"clk","port":"out"},"to":{"id":"ff","port":"clk"}},{"from":{"id":"ff","port":"out"},"to":{"id":"q","port":"in"}}]},"2-zu-4-Dekodierer":{"devices":{"a":{"type":"Input","net":"A","bits":2,"label":"A","position":{"x":0,"y":60}},"en":{"type":"Input","net":"EN","bits":1,"label":"EN","position":{"x":0,"y":250}},"split":{"type":"BusUngroup","groups":[1,1],"propagation":0,"position":{"x":100,"y":60}},"n0":{"type":"Not","propagation":0,"position":{"x":180,"y":20}},"n1":{"type":"Not","propagation":0,"position":{"x":180,"y":110}},"g0":{"type":"And","propagation":0,"position":{"x":320,"y":0},"inputs":3},"g1":{"type":"And","propagation":0,"position":{"x":320,"y":80},"inputs":3},"g2":{"type":"And","propagation":0,"position":{"x":320,"y":160},"inputs":3},"g3":{"type":"And","propagation":0,"position":{"x":320,"y":240},"inputs":3},"y0":{"type":"Output","net":"y0","bits":1,"label":"y0","position":{"x":460,"y":10}},"y1":{"type":"Output","net":"y1","bits":1,"label":"y1","position":{"x":460,"y":90}},"y2":{"type":"Output","net":"y2","bits":1,"label":"y2","position":{"x":460,"y":170}},"y3":{"type":"Output","net":"y3","bits":1,"label":"y3","position":{"x":460,"y":250}}},"connectors":[{"from":{"id":"a","port":"out"},"to":{"id":"split","port":"in"}},{"from":{"id":"split","port":"out0"},"to":{"id":"n0","port":"in"}},{"from":{"id":"split","port":"out1"},"to":{"id":"n1","port":"in"}},{"from":{"id":"en","port":"out"},"to":{"id":"g0","port":"in1"}},{"from":{"id":"n1","port":"out"},"to":{"id":"g0","port":"in2"}},{"from":{"id":"n0","port":"out"},"to":{"id":"g0","port":"in3"}},{"from":{"id":"en","port":"out"},"to":{"id":"g1","port":"in1"}},{"from":{"id":"n1","port":"out"},"to":{"id":"g1","port":"in2"}},{"from":{"id":"split","port":"out0"},"to":{"id":"g1","port":"in3"}},{"from":{"id":"en","port":"out"},"to":{"id":"g2","port":"in1"}},{"from":{"id":"split","port":"out1"},"to":{"id":"g2","port":"in2"}},{"from":{"id":"n0","port":"out"},"to":{"id":"g2","port":"in3"}},{"from":{"id":"en","port":"out"},"to":{"id":"g3","port":"in1"}},{"from":{"id":"split","port":"out1"},"to":{"id":"g3","port":"in2"}},{"from":{"id":"split","port":"out0"},"to":{"id":"g3","port":"in3"}},{"from":{"id":"g0","port":"out"},"to":{"id":"y0","port":"in"}},{"from":{"id":"g1","port":"out"},"to":{"id":"y1","port":"in"}},{"from":{"id":"g2","port":"out"},"to":{"id":"y2","port":"in"}},{"from":{"id":"g3","port":"out"},"to":{"id":"y3","port":"in"}}]}}}
 ```
@@ -583,15 +686,6 @@ An der Registerbank sieht man zwei zentrale Größen einer Rechnerarchitektur:
 
 + Die **Wortbreite** (Datenbusbreite) gibt an, wie viele Bit ein Register fasst, hier 4, beim ATmega328P 8, bei heutigen PC-Prozessoren 64.
 + Die **Adressbreite** gibt an, wie viele Register sich unterscheiden lassen: Mit $n$ Adressbits sind es $2^n$.
-
-**Wie viele Adressbits braucht eine Registerbank mit 32 Registern?**
-
-[[5]]
-***************************************************************
-
-$2^5 = 32$. Genau diese Registerbank hat der ATmega328P, mehr dazu am Ende der Vorlesung.
-
-***************************************************************
 
 ## Schieberegister
 
@@ -663,6 +757,13 @@ SIPO                          PIPO    v   v   v   v
 ```
 
 <!-- data-type="none" -->
+
+## Schieberegister
+
+    --{{0}}--
+Bisher übernimmt jedes Flip-Flop eines Registers sein eigenes Datenbit. Verbindet man stattdessen den Ausgang jedes Flip-Flops mit dem Eingang des nächsten, wandert der Inhalt bei jedem Takt eine Stelle weiter. Das ist ein Schieberegister.
+
+In einem **Schieberegister** hängt der Ausgang $Q$ jedes Flip-F
 | Variante | Bedeutung                     | Anwendung                                                            |
 | -------- | ----------------------------- | -------------------------------------------------------------------- |
 | SISO     | seriell rein, seriell raus    | Verzögerung um $n$ Takte                                             |
@@ -1040,7 +1141,7 @@ Nur $Q_0$ ist von 1 auf 0 gefallen: $1110_2 = 14$. Danach folgen $1100_2 = 12$, 
 
 **Aufgabe 3: Vor- und Rückwärtszähler**
 
-Entwerfen Sie einen synchronen 3-Bit-Zähler mit einem Eingang $R$: Bei $R = 0$ zählt er vorwärts, bei $R = 1$ rückwärts. Stellen Sie die Zustandstabelle auf, bestimmen Sie die Gleichungen für die D-Eingänge und überlegen Sie: Wann kippt beim Rückwärtszählen ein Bit?
+Entwerfen Sie einen synchronen 2-Bit-Zähler mit einem Eingang $E$: Bei $E = 0$ zählt er aufwärts (0, 1, 2, 3, 0, …), bei $E = 1$ abwärts. Der Zählerstand steht in zwei D-Flip-Flops $Q_1$ (höherwertig) und $Q_0$. Stellen Sie die Folgezustandstabelle auf, bestimmen Sie minimierte Gleichungen für $Q_1'$ und $Q_0'$ und überlegen Sie: Wann kippt $Q_1$ beim Aufwärts-, wann beim Abwärtszählen? (Blatt 2, Aufgabe 4)
 
 **Aufgabe 4: Registerbank mit zwei Leseports**
 

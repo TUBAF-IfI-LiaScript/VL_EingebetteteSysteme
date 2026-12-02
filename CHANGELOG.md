@@ -2,11 +2,21 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.28] - 2026-12-02
+
+### Added
+- **08_StandardSchaltwerke (0.1.3):** Neuer Einstieg „Rückblick: Spalten- und Zeilendominanz“ (Studierende hatten in Übung 1 Schwierigkeiten mit der Reduktion der Primimplikantentafel): eigenständiges Beispiel $f = \sum m(1,3,6,7,8,9)$ mit fünf gleich teuren Primimplikanten, Primimplikantentafel und KV-Diagramm in jedem Schritt nebeneinander (Spalte = Feld = Pflicht, Zeile = Block = Angebot). Spaltendominanz streicht $m_7$ und $m_9$, erst danach greift die Zeilendominanz ($P_1$, $P_2$ gegen $P_3$); Ergebnis $\overline{a}\,\overline{b}d + \overline{a}bc + a\overline{b}\,\overline{c}$. Zwei Quizze. Vier KV-Grafiken als SVG mit Minterm-Kürzeln, Quelle `images/08_StandardSchaltwerke/dominanz.tex` (TikZ, `dvisvgm`).
+
 ## [0.7.27] - 2026-11-26
 
 ### Changed
 - **06_FlipFlops (0.1.3):** Einheitliche Zeitdiagramme: alle sieben Zeitverläufe als SVG im gleichen Stil (Takt schwarz, Eingänge blau, Ausgänge rot, Verzögerungen als 2Δt bzw. Δt, τ), erzeugt von `images/05_FlipFlops/zeitdiagramme.py`, das die Ausgänge aus den Eingängen simuliert. Ersetzt die ASCII-Diagramme (Temperaturalarm, synchrones SR-Latch, Flankendetektor, zustands-/flankengesteuert, JK) und die PNGs `timeLineMasterSlave.png` (unklare Herkunft) und `AsynchronerBinaerZaehlerTiming.png` (in VL 08 noch verwendet). Zustands- und flankengesteuertes Flip-Flop stehen jetzt in einem Diagramm mit $Q_\text{zustandsgesteuert}$ und $Q_\text{flankengesteuert}$ statt nebeneinander; Text angepasst. Signalverläufe unverändert.
 - **06_FlipFlops (0.1.3):** Main-Subsidiary-Flip-Flop ohne „Master/Slave“ in den Abbildungen: Schaltung als ASCII-Skizze mit beschrifteten Latches „Main“ und „Subsidiary“ (ersetzt `MasterSlave.png`/`.circ`), Zeitdiagramm mit $Q_\text{Main}$, $S_\text{Subsidiary}$, $R_\text{Subsidiary}$.
+
+## [0.7.26] - 2026-11-26
+
+### Changed
+- **08_StandardSchaltwerke (0.1.2):** Hausaufgabe Teil B Aufgabe 3 an Blatt 2 Aufgabe 4 angeglichen: 2-Bit-Vor-/Rückwärtszähler mit Eingang $E$ und Flip-Flops $Q_1 Q_0$ (vorher 3 Bit mit $R$, passte nicht zum Übungsblatt).
 
 ## [0.7.25] - 2026-11-24
 

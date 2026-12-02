@@ -1,0 +1,100 @@
+% KV-Diagramme zur Spalten- und Zeilendominanz, f(a,b,c,d) = Summe m(1,3,6,7,8,9)
+% (VL 08, Rückblick: Spalten- und Zeilendominanz)
+% Erzeugen: pdflatex dominanz.tex && dvisvgm --pdf --page=1- --no-fonts --output=dominanz_%p.svg dominanz.pdf
+
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usetikzlibrary{backgrounds}
+\pgfdeclarelayer{marken}
+\pgfsetlayers{background,main,marken}
+\tikzset{every picture/.style={show background rectangle,
+  background rectangle/.style={fill=white,draw=none}}}
+
+% \kvdiagramm{Zeilenvariablen}{Spaltenvariablen}{Zeile/Spalte/Eintrag/Minterm, ...}
+% Zeilen und Spalten in Gray-Reihenfolge 00, 01, 11, 10 (Position 0..3)
+\newcommand\kvdiagramm[3]{%
+  \draw[black!60,step=1] (0,0) grid (4,-4);
+  \foreach \l [count=\i from 0] in {00,01,11,10} {%
+    \node[font=\footnotesize] at (\i+0.5,0.25) {\l};
+    \node[font=\footnotesize,anchor=east] at (-0.05,-\i-0.5) {\l};}
+  \node[font=\footnotesize,anchor=south east] at (-0.05,0.05) {#1\,\textbackslash\,#2};
+  \foreach \r/\c/\t/\m in {#3} {%
+    \node at (\c+0.5,-\r-0.45) {\t};
+    \begin{pgfonlayer}{marken}
+    \node[font=\scriptsize,text=black!75,anchor=north east,inner sep=1pt,fill=white,fill opacity=0.85,text opacity=1,rounded corners=1pt] at (\c+0.97,-\r-0.03) {$m_{\m}$};
+    \end{pgfonlayer}}}
+% \kvblock[Stil]{Einzug}{Spalte von}{Zeile von}{Spalte bis}{Zeile bis}
+\newcommand\kvblock[6][]{%
+  \draw[very thick,rounded corners=3pt,#1] ({#3+#2},{-#4-#2}) rectangle ({#5+1-#2},{-#6-1+#2});}
+\newcommand\satz[4][black]{\node[font=\scriptsize,text=#1] at (#3+0.5,-#2-0.78) {#4};}
+
+\colorlet{cP1}{blue!80!black}
+\colorlet{cP2}{red!75!black}
+\colorlet{cP3}{green!45!black}
+\colorlet{cP4}{orange!90!black}
+\colorlet{cP5}{violet}
+\colorlet{pflicht}{blue!15}
+\colorlet{erledigt}{black!12}
+\colorlet{offen}{yellow!40}
+
+\begin{document}
+
+\begin{tikzpicture}[x=1.15cm,y=1.0cm]
+  \path[use as bounding box] (-1.05,0.75) rectangle (5.75,-6.2);
+  \kvdiagramm{$ab$}{$cd$}{0/0/0/0,0/1/1/1,0/2/1/3,0/3/0/2,1/0/0/4,1/1/0/5,1/2/1/7,1/3/1/6,2/0/0/12,2/1/0/13,2/2/0/15,2/3/0/14,3/0/1/8,3/1/1/9,3/2/0/11,3/3/0/10}
+  \begin{scope}\clip (0,0) rectangle (4,-4);
+    \kvblock[cP1]{0.08}{1}{-1}{1}{0} \kvblock[cP1]{0.08}{1}{3}{1}{4}
+  \end{scope}
+  \kvblock[cP2]{0.08}{2}{0}{2}{1}
+  \kvblock[cP3]{0.2}{1}{0}{2}{0}
+  \kvblock[cP4]{0.2}{2}{1}{3}{1}
+  \kvblock[cP5]{0.2}{0}{3}{1}{3}
+  \node[font=\small,align=left,anchor=north west,text width=7.4cm,inner sep=0pt] at (-0.6,-4.3) {%
+    \textcolor{cP1}{$P_1 = \overline{b}\,\overline{c}d$}\quad \textcolor{cP2}{$P_2 = \overline{a}cd$}\quad \textcolor{cP3}{$P_3 = \overline{a}\,\overline{b}d$}\\ \textcolor{cP4}{$P_4 = \overline{a}bc$}\quad \textcolor{cP5}{$P_5 = a\overline{b}\,\overline{c}$}};
+\end{tikzpicture}
+
+\begin{tikzpicture}[x=1.15cm,y=1.0cm]
+  \path[use as bounding box] (-1.05,0.75) rectangle (5.75,-6.2);
+  \fill[pflicht] (3,-1) rectangle (4,-2) (0,-3) rectangle (1,-4);
+  \fill[erledigt] (2,-1) rectangle (3,-2) (1,-3) rectangle (2,-4);
+  \kvdiagramm{$ab$}{$cd$}{0/0/0/0,0/1/1/1,0/2/1/3,0/3/0/2,1/0/0/4,1/1/0/5,1/2/1/7,1/3/1/6,2/0/0/12,2/1/0/13,2/2/0/15,2/3/0/14,3/0/1/8,3/1/1/9,3/2/0/11,3/3/0/10}
+  \satz{0}{1}{$\{P_1,P_3\}$}
+  \satz{0}{2}{$\{P_2,P_3\}$}
+  \satz{1}{3}{$\{P_4\}$}
+  \satz{1}{2}{$\{P_2,P_4\}$}
+  \satz{3}{0}{$\{P_5\}$}
+  \satz{3}{1}{$\{P_1,P_5\}$}
+  \node[font=\small,align=left,anchor=north west,text width=7.4cm,inner sep=0pt] at (-0.6,-4.3) {%
+    je Feld: überdeckende Blöcke (= Spalte)\\ \colorbox{pflicht}{blau}: $m_6$, $m_8$ -- nur ein Block möglich\\ \colorbox{erledigt}{grau}: $m_7 \supseteq m_6$, $m_9 \supseteq m_8$ $\Rightarrow$ gestrichen};
+\end{tikzpicture}
+
+\begin{tikzpicture}[x=1.15cm,y=1.0cm]
+  \path[use as bounding box] (-1.05,0.75) rectangle (5.75,-6.2);
+  \fill[erledigt] (2,-1) rectangle (3,-2) (1,-3) rectangle (2,-4);
+  \fill[offen] (1,0) rectangle (3,-1) (3,-1) rectangle (4,-2) (0,-3) rectangle (1,-4);
+  \kvdiagramm{$ab$}{$cd$}{0/0/0/0,0/1/1/1,0/2/1/3,0/3/0/2,1/0/0/4,1/1/0/5,1/2/1/7,1/3/1/6,2/0/0/12,2/1/0/13,2/2/0/15,2/3/0/14,3/0/1/8,3/1/1/9,3/2/0/11,3/3/0/10}
+  \begin{scope}\clip (0,0) rectangle (4,-4);
+    \kvblock[cP1,dashed]{0.08}{1}{-1}{1}{0} \kvblock[cP1,dashed]{0.08}{1}{3}{1}{4}
+  \end{scope}
+  \kvblock[cP2,dashed]{0.08}{2}{0}{2}{1}
+  \kvblock[cP3,line width=1.8pt]{0.2}{1}{0}{2}{0}
+  \kvblock[cP4]{0.2}{2}{1}{3}{1}
+  \kvblock[cP5]{0.2}{0}{3}{1}{3}
+  \node[font=\small,align=left,anchor=north west,text width=7.4cm,inner sep=0pt] at (-0.6,-4.3) {%
+    \colorbox{offen}{gelb}: noch offen $m_1$, $m_3$, $m_6$, $m_8$\\ \textcolor{cP3}{$P_3 = \overline{a}\,\overline{b}d$}: $m_1$ \emph{und} $m_3$\\ gestrichelt \textcolor{cP1}{$P_1 = \overline{b}\,\overline{c}d$}: nur $m_1$, \textcolor{cP2}{$P_2 = \overline{a}cd$}: nur $m_3$};
+\end{tikzpicture}
+
+\begin{tikzpicture}[x=1.15cm,y=1.0cm]
+  \path[use as bounding box] (-1.05,0.75) rectangle (5.75,-6.2);
+  \kvdiagramm{$ab$}{$cd$}{0/0/0/0,0/1/1/1,0/2/1/3,0/3/0/2,1/0/0/4,1/1/0/5,1/2/1/7,1/3/1/6,2/0/0/12,2/1/0/13,2/2/0/15,2/3/0/14,3/0/1/8,3/1/1/9,3/2/0/11,3/3/0/10}
+  \kvblock[cP3]{0.2}{1}{0}{2}{0}
+  \kvblock[cP4]{0.2}{2}{1}{3}{1}
+  \kvblock[cP5]{0.2}{0}{3}{1}{3}
+  \node[font=\small,align=left,anchor=north west,text width=7.4cm,inner sep=0pt] at (-0.6,-4.3) {%
+    $f = \overline{a}\,\overline{b}d + \overline{a}bc + a\overline{b}\,\overline{c}$\quad (3 Terme, 9 Literale)};
+\end{tikzpicture}
+
+\end{document}
