@@ -757,13 +757,6 @@ SIPO                          PIPO    v   v   v   v
 ```
 
 <!-- data-type="none" -->
-
-## Schieberegister
-
-    --{{0}}--
-Bisher übernimmt jedes Flip-Flop eines Registers sein eigenes Datenbit. Verbindet man stattdessen den Ausgang jedes Flip-Flops mit dem Eingang des nächsten, wandert der Inhalt bei jedem Takt eine Stelle weiter. Das ist ein Schieberegister.
-
-In einem **Schieberegister** hängt der Ausgang $Q$ jedes Flip-F
 | Variante | Bedeutung                     | Anwendung                                                            |
 | -------- | ----------------------------- | -------------------------------------------------------------------- |
 | SISO     | seriell rein, seriell raus    | Verzögerung um $n$ Takte                                             |
