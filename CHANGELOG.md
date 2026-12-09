@@ -2,6 +2,48 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.32] - 2026-12-09
+
+### Fixed
+- **09_Rechnerarithmetik (0.1.3):** Folie „Schaltnetze für arithmetische Operationen“: Die Lösungsblöcke des Quiz beendeten den Fragmentblock des Volladdierers vorzeitig, und die DigiSim-Schaltungen in ausgeblendeten Fragmenten meldeten `TypeError: … getElementById(...) is null`. Fragmente auf der Folie entfernt; Schaltbild und Symbol von Halb- und Volladdierer stehen nebeneinander statt in einer Zeile mit unpassenden Breiten.
+- **09_Rechnerarithmetik (0.1.4):** Folie „Umsetzung eines Addier-/Subtrahier-Werkes“: gleicher Fehler (Simulation und Quiz-Lösungen im Fragment `{{1}}`). Die Lösung (Bild, Erklärung, Carry bei der Subtraktion) bleibt im Fragment, Simulation und Fragen stehen auf der neuen Folie „Addier-/Subtrahier-Werk in der Simulation“.
+- **09_Rechnerarithmetik (0.1.4):** Das Makro `@DigiSim._evalJson` des Templates schreibt sofort in `document.getElementById("sim_…")` und scheitert, wenn das Ziel-`div` noch nicht gerendert ist. VL 09 definiert das Makro im Kopf neu: Es wartet bis zu 5 s auf das Element.
+
+### Added
+- **09_Rechnerarithmetik (0.1.3):** Erklärung im Fließtext, warum $(a_i \oplus b_i)\,c_i + a_ib_i = (a_i + b_i)\,c_i + a_ib_i$ gilt: Vergleichstabelle, Unterschied nur bei $a_i = b_i = 1$, wo $a_ib_i = 1$ den Übertrag ohnehin setzt; wann man welche Form nimmt.
+
+## [0.7.31] - 2026-12-09
+
+### Changed
+- **09_Rechnerarithmetik (0.1.2):** Overflow wird vor der Regel $V = c_n \oplus c_{n-1}$ an zwei schriftlichen 4-Bit-Additionen mit Übertragszeile gezeigt: $5 + 4$ ($c_3 = 1$, $c_4 = 0$, $V = 1$, Ergebnis −7 falsch) und $-3 + 6$ ($c_3 = c_4 = 1$, $V = 0$, Ergebnis 3 richtig). Vorher stand die Regel ohne Beispiel im Aufzählungspunkt.
+
+## [0.7.30] - 2026-12-07
+
+### Fixed
+- **09_Rechnerarithmetik (0.1.1):** Befunde der Persona-Reviews:
+  - Ripple-Simulation: Text nannte „rechts die niedrigste Stelle“, die Schaltung steht senkrecht mit VA0 oben.
+  - Fußnote `[^1]` doppelt definiert (Kolosseum und Ripple-Carry-Bild); die zweite heißt jetzt `[^3]`.
+  - Überlauf-Sketch: „Der Prozessor meldet den Überlauf im Flag“ ersetzt. C prüft keinen Überlauf und schneidet beim Speichern ab, in 16 Bit gibt es keinen Überlauf, und avr-gcc rechnet beide Ergebnisse beim Übersetzen aus (`ldi r24, -126`).
+  - Carry bei der Subtraktion im Fließtext erklärt ($A + \overline{B} + 1 = A - B + 2^n$, $C = 1$ heißt „kein Borgen“, der ATmega328P speichert das invertierte Signal); „$C = 1$ heißt falsch“ gilt nur für die Addition.
+  - Präzisiert: Addition rechnet modulo $2^n$ (statt „nicht abgeschlossen“); $-128$ ist sein eigenes Negatives; CLA zählt $n(n+1)/2$ UND-Gatter; `float`-Messung ohne Schleifenrahmen (≈ 100 Takte für `__addsf3`), FPU des Cortex-M4F nur für `float`, `double` auf dem AVR 32 Bit; Carry-Save „11011 = 54“ als verschobenes 110110.
+
+### Added
+- **09_Rechnerarithmetik (0.1.1):** Herleitung von $V = c_n \oplus c_{n-1}$ aus der Vorzeichenregel (Tabelle mit drei Fällen der Vorzeichenbits). Exkurs Multiplikation als Nachlese gekennzeichnet, „<-Achtung(!)“ erklärt (Verschiebung als angehängte Nullen).
+
+## [0.7.29] - 2026-12-07
+
+### Changed
+- **09_Rechnerarithmetik (0.1.0):** Überarbeitet im Format der Vorlesungen 02–08:
+  - **Neu:** Aufwärmen (4-Bit-Register + 1111 = −1, Anschluss an den Zähler aus VL 08), Abschnitt „Gleitkommazahlen“ (IEEE 754, −6,5 = `0xC0D00000`, 0,1 = `0x3DCCCCCD`, Sketch gibt die Bitmuster aus), Carry gegen Overflow ($C$ ohne, $V = c_n \oplus c_{n-1}$ mit Vorzeichen, Tabelle mit vier 4-Bit-Fällen), Zweierkomplement über das Gewicht $-2^{n-1}$ des höchsten Bits, 20 Quizze statt keinem, „Und im ATmega328P?“ (16-Bit-Addition als `add r24, r22` / `adc r25, r23` mit avr-gcc, `sub`/`sbc`/`neg`, `SREG` mit C/Z/N/V/S/H, Überlauf-Sketch mit `int8_t`/`uint8_t`, Hardware-`mul`, `float` per `__addsf3` mit Laufzeitmessung `int` gegen `float`), Hausaufgaben Teil A (4 Aufgaben mit Selbstkontrolle) und Teil B (= Blatt 3, Aufgaben 3 und 4, wortgleich), „Nächste Vorlesung“.
+  - **Simulationen (DigiSim, headless geprüft):** Ripple-Carry-Addierer aus vier Volladdierer-`Subcircuit`s mit 0,2 s Gatterlaufzeit neben dem Baustein `Addition` (alle 256 Fälle; bei 7 + 1 zeigt die Anzeige 7, 6, 4, 0, 8 wie der asynchrone Zähler in VL 08); Addier-/Subtrahierwerk mit XOR vor $B$, $SUB$ an $c_0$, Anzeigen mit und ohne Vorzeichen und Lampen $C$, $V$ (alle 512 Fälle).
+  - **Sketches (AVR8js):** Zahlensysteme mit Präfixen `0x`, `0b`, `0` (oktal) und `Serial.println(214, BIN/OCT/HEX)` statt C++-Block mit CodeRunner; 0,1 tausendmal addiert (99,99905) statt Python-Block. Import von CodeRunner und plantUML entfällt, AVR8js kommt hinzu.
+  - Volladdierer und Carry-Look-Ahead in der Notation von Blatt 3: $a_i$, $b_i$, $c_i$ → $s_i$, $c_{i+1}$, Eingangsübertrag $c_0$, $P_i = a_i \oplus b_i$; Laufzeit (1τ/3τ/4τ) und Aufwand im Vergleich.
+  - Abschnitt „Übungsaufgaben“ heißt jetzt „Hausaufgaben“ (Blatt 3 angepasst).
+
+### Fixed
+- **09_Rechnerarithmetik:** Zwischenüberschrift „Ganzzahlige Zahlensystem“ war eine H1 und erzeugte eine eigene Folie; $FE01_{16}$ = 65025 (nicht 65040); Nachkomma-Algorithmus „z > 1“ statt „z ≥ 1“; Formel für gebrochene Zahlen mit Komma statt Plus zwischen den Summanden; Betrag und Vorzeichen: zweite Null ist $1000…0_2$ (nicht $1000…1_2$); Intel 4004 „vier Einzelkalkulationen für 32 Bit“ (es sind acht; jetzt 16 Bit in vier Schritten); Überlaufbedingung mit $\geq 0$; 4-Bit-Beispiele ohne Angabe, dass sie falsch sind; CLA mit $C_0 = G_0$ ohne Eingangsübertrag und $P_i$ einmal als ODER, einmal als XOR; Fan-out-Formel $(n+1)^2/4$ ohne Herleitung; Multiplikation Stufe 3: $S_5$/$C_5$ falsch (Summe stimmte zufällig), mit Skript nachgerechnet; Python-Block hieß `Check01.cpp`, C++-Block war als `python` markiert; Alt-Texte „Bild“.
+- **Kurslandkarte:** Begriffe „Carry und Overflow“ und „Gleitkommazahl (IEEE 754)“, Anwendung „16-Bit-Addition mit add und adc“; „Eine Million Mal 0,1 addieren“ → „Tausendmal 0,1 addieren“ (Sketch statt Python).
+
 ## [0.7.28] - 2026-12-02
 
 ### Added
