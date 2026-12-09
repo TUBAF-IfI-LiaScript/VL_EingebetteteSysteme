@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.5
+version:  0.1.6
 language: de
 narrator: Deutsch Female
 
@@ -19,20 +19,6 @@ mark: <span style="background-color: @0;
 red:  @mark(#FF888888,@0)
 blue: @mark(lightblue,@0)
 gray: @mark(gray,@0)
-
-@DigiSim._evalJson
-<script>
-  // wartet, bis das Ziel-div gerendert ist (sonst TypeError … getElementById(...) is null)
-  (function draw(tries) {
-    const el = document.getElementById("sim_@0")
-    if (el) { el.innerHTML = `<digi-sim>@1</digi-sim>` }
-    else if (tries < 100) { setTimeout(() => draw(tries + 1), 50) }
-  })(0)
-  "LIA: stop"
-</script>
-
-<div id="sim_@0"></div>
-@end
 
 -->
 
@@ -156,6 +142,9 @@ Die römischen Zahlen sind eine additive Zahlschrift: Die Zeichen werden addiert
 
 ********************************************************************************
 
+    --{{1}}--
+Im Dezimalsystem hängt der Wert einer Ziffer von ihrer Stelle ab: Einer, Zehner, Hunderter. Das Binärsystem funktioniert genauso, nur mit der Basis zwei und den Ziffern null und eins. Jede Stelle ist doppelt so viel wert wie die rechts daneben.
+
           {{1-2}}
 ********************************************************************************
 
@@ -184,6 +173,9 @@ $$
 Beispiel: $11101_{2}=1 \cdot 2^4 + 1 \cdot 2^3 + 1 \cdot 2^2 + 0 \cdot 2^1 +1 \cdot 2^0 = 16 + 8 + 4 +1 = 29$
 
 ********************************************************************************
+
+    --{{2}}--
+Beides sind Sonderfälle eines Stellenwertsystems mit beliebiger Basis. Für den Rechner sind die Basen interessant, die Zweierpotenzen sind: zwei, acht und sechzehn. Achten Sie in der Tabelle unten darauf, wie viele Stellen dieselbe Zahl in jedem System braucht.
 
           {{2-3}}
 ********************************************************************************
@@ -224,6 +216,9 @@ Je kleiner die Basis, desto weniger Ziffern braucht man und desto mehr Stellen. 
 | Hexadezimal  |         |         |         |         |         |         | D       | 6       |
 
 ********************************************************************************
+
+    --{{3}}--
+Wie kommt man von einer Dezimalzahl zu einer anderen Basis? Man teilt immer wieder ganzzahlig durch die Basis und notiert die Reste. Von unten nach oben gelesen ergeben sie die gesuchte Zahl. Für Dualzahlen geht es mit den Zweierpotenzen oft schneller.
 
           {{3-4}}
 ********************************************************************************
@@ -361,6 +356,9 @@ $0{,}625 \cdot 2 = 1{,}25 \to 1$, $0{,}25 \cdot 2 = 0{,}5 \to 0$, $0{,}5 \cdot 2
 ***************************************************************
 
 Beispiel 2: Wandeln Sie $0{,}1_{10}$ in eine Dualzahl um.
+
+    --{{1}}--
+Jetzt ein Bruch, der im Dezimalsystem ganz harmlos aussieht: null Komma eins. Wir multiplizieren wieder mit zwei und sehen, dass sich die Folge der Ziffern wiederholt. Was das für ein Programm bedeutet, zeigt der Sketch darunter.
 
                            {{1}}
 ********************************************************************************
@@ -510,6 +508,9 @@ Eine führende 0 macht in C aus der Zahl eine Oktalzahl: $11_8 = 1 \cdot 8 + 1 =
 
 ### Addition Binärer Zahlen
 
+    --{{0}}--
+Binär addieren Sie genauso wie in der Grundschule: Stelle für Stelle von rechts nach links, mit Übertrag. Neu ist nur, dass schon eins plus eins einen Übertrag erzeugt. Und weil das Register eine feste Breite hat, kann aus der höchsten Stelle ein Übertrag herausfallen.
+
 Zwei $n$-stellige Dualzahlen $a$ und $b$ addiert man wie im Dezimalsystem stellenweise von rechts nach links. In jeder Stelle kann ein Übertrag (_Carry_) in die nächste Stelle entstehen. Ist die Summe $s = a + b \geq 2^n$, entsteht ein Übertrag aus der höchsten Stelle: Das Ergebnis passt nicht mehr in $n$ Bit.
 
 <!-- data-type="none" style="table-layout: fixed; max-width:1000px;"-->
@@ -537,6 +538,9 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
                                            1 / 2 =   0    Rest   1   |         .
 ```
 
+    --{{1}}--
+Die Summe ist größer als zweihundertfünfundfünfzig und passt nicht mehr in acht Bit. Die neunte Stelle fällt heraus und landet im Carry-Flag. Genau dieses Flag erlaubt es, lange Zahlen in mehreren Schritten zu addieren.
+
           {{1}}
 ********************************************************************************
 
@@ -555,6 +559,9 @@ Damit lassen sich auch längere Zahlen in Teilen addieren: Der Intel 4004 aus VL
 
 ### Negative Zahlen
 
+    --{{0}}--
+Bisher hatten alle Zahlen kein Vorzeichen. Bevor wir eine Darstellung für negative Zahlen suchen, legen wir fest, was sie leisten soll.
+
           {{0-1}}
 ********************************************************************************
 
@@ -569,6 +576,9 @@ Für eine Darstellung negativer Zahlen im Rechner wünschen wir uns:
 | Symmetrie                                   | Ist der darstellbare Bereich im Positiven wie im Negativen gleich groß?                |
 
 ********************************************************************************
+
+    --{{1}}--
+Der naheliegende Ansatz: Das höchste Bit ist das Vorzeichen, der Rest ist der Betrag. Das liest sich gut, hat aber zwei Nullen, und ein gewöhnlicher Addierer rechnet damit falsch, sobald eine negative Zahl beteiligt ist.
 
           {{1-2}}
 ********************************************************************************
@@ -614,6 +624,9 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 
 ********************************************************************************
 
+    --{{2}}--
+Eine bessere Idee kommt vom Kilometerzähler. Statt eine Zahl abzuziehen, addiert man ihr Komplement und wirft die Stelle weg, die überläuft. Dann genügt für Addition und Subtraktion derselbe Addierer.
+
           {{2-5}}
 ********************************************************************************
 
@@ -647,6 +660,9 @@ Im Dualsystem heißen die beiden Varianten **Zweierkomplement** und **Einerkompl
 
 ********************************************************************************
 
+    --{{3}}--
+Das Einerkomplement ist die einfachste Variante: Man invertiert alle Bits. Schauen Sie auf den Zahlenkreis: Es gibt immer noch zwei Nullen.
+
           {{3-5}}
 ********************************************************************************
 
@@ -662,6 +678,9 @@ Eine negative Zahl entsteht, indem man **alle Bits invertiert**: $5 = 0101_2$, $
 | + Vorzeichenwechsel durch Invertieren aller Bits       | - Addierwerk aufwendiger: Ein Übertrag aus der höchsten Stelle muss unten wieder addiert werden |
 
 ********************************************************************************
+
+    --{{4}}--
+Das Zweierkomplement invertiert alle Bits und addiert eins. Damit verschwindet die zweite Null, und der Zahlenkreis läuft ohne Sprung durch. Am einfachsten liest man eine solche Zahl, wenn man dem höchsten Bit ein negatives Gewicht gibt.
 
           {{4-5}}
 ********************************************************************************
@@ -692,6 +711,9 @@ Das erklärt auch das Aufwärmen: $1111_2 = -8 + 4 + 2 + 1 = -1$. Wer $1111$ add
 | + Addition und Subtraktion mit demselben Addierwerk, ohne Korrektur | - Vorzeichenwechsel braucht Invertieren **und** eine Addition von 1                    |
 
 ********************************************************************************
+
+    --{{5}}--
+Zum Schluss die drei Darstellungen im Vergleich. Rechner verwenden heute praktisch nur noch das Zweierkomplement. Prüfen Sie mit den beiden Fragen, ob Sie es sicher anwenden können.
 
           {{5}}
 ********************************************************************************
@@ -1042,6 +1064,9 @@ Bei $15 + 1$ erzeugt die niedrigste Stelle einen Übertrag, und jede weitere Ste
 
 ### Umsetzung eines Addier-/Subtrahier-Werkes
 
+    --{{0}}--
+Wir wollen mit einem einzigen Addierwerk addieren und subtrahieren. Das Zweierkomplement sagt uns, wie: Minus B ist B invertiert plus eins. Überlegen Sie, welche Gatter Sie vor die Volladdierer setzen müssen.
+
 Ein 4-Bit-Werk soll $A + B$ und $A - B$ berechnen. Im Zweierkomplement gilt
 
 $$
@@ -1051,6 +1076,9 @@ $$
 > **Aufgabe:** Entwerfen Sie die externe Beschaltung! Ein Steuereingang $SUB$ soll zwischen Addition ($SUB = 0$) und Subtraktion ($SUB = 1$) umschalten.
 
 ![Vorlage: vier verkettete Volladdierer mit offenen Eingängen](./images/09_Arithmetik/Subtractor_template.png)<!-- style="width: 100%; max-width: 800px;" -->
+
+    --{{1}}--
+Die Lösung braucht nur vier XOR-Gatter und eine Leitung. Das XOR invertiert B, wenn SUB eins ist, und SUB am Übertragseingang liefert das plus eins. Achten Sie darauf, dass sich bei der Subtraktion die Bedeutung des Carry-Flags umkehrt.
 
           {{1}}
 ********************************************************************************

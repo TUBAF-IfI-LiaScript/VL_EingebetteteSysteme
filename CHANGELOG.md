@@ -2,6 +2,15 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.33] - 2026-12-09
+
+### Fixed
+- **DigiSim-Template** ([LiaTemplates/DigiSim](https://github.com/LiaTemplates/DigiSim) 0.1.1, `7340447`): Die Makros `evalJson`, `runJson`, `insertCircuit` und `eval` warten jetzt bis zu 5 s auf ihr Ziel-`div`, statt sofort `document.getElementById(...)` zu beschreiben. Vorher konnte auf Folien mit Simulation `TypeError: can't access property "innerHTML", document.getElementById(...) is null` erscheinen (beobachtet in Firefox, VL 09). Versionen hochgezählt, damit zwischengespeicherte Kurse das Template neu laden: 00_Einfuehrung (0.6.11), 02_BoolscheAlgebra (0.1.4), 04_Schaltnetze (0.1.4), 05_Standardschaltnetze (0.1.5), 06_FlipFlops (0.1.4), 07_Schaltwerke (0.1.2), 08_StandardSchaltwerke (0.1.4), 09_Rechnerarithmetik (0.1.6).
+- **09_Rechnerarithmetik (0.1.6):** Eigene Fassung von `@DigiSim._evalJson` aus dem Kopf entfernt, das Template enthält die Korrektur.
+
+### Added
+- **09_Rechnerarithmetik (0.1.6):** Sprechertexte für alle Animationsschritte, die keinen hatten: Zahlendarstellung (1–3), Gebrochene Zahlen (1), Addition Binärer Zahlen (0, 1), Negative Zahlen (0–5), Umsetzung eines Addier-/Subtrahier-Werkes (0, 1).
+
 ## [0.7.32] - 2026-12-09
 
 ### Fixed
