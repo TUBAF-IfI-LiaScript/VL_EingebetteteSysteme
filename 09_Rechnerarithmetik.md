@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.4
+version:  0.1.5
 language: de
 narrator: Deutsch Female
 
@@ -864,7 +864,7 @@ Der Halbaddierer berechnet zur Summe $S$ auch den Übertrag $C$:
 
 <section style="display: flex; flex-wrap: wrap; justify-content: space-between;">
 
-<div style="flex: 1 1 58%; min-width: 22rem;">
+<div style="flex: 1 1 100%;">
 
 Erweiterte Wahrheitstabelle
 
@@ -973,12 +973,12 @@ $a_i \oplus b_i$ und $a_i + b_i$ sind nur bei $a_i = b_i = 1$ verschieden. Dann 
 **Warum dürfen wir $\oplus$ durch $+$ ersetzen?** Vergleichen Sie die beiden Klammern Zeile für Zeile:
 
 <!-- data-type="none" -->
-| $a_i$ | $b_i$ | $a_i \oplus b_i$ | $a_i + b_i$ | $a_ib_i$ | $c_{i+1}$ |
-| ----- | ----- | ---------------- | ----------- | -------- | --------- |
-| 0     | 0     | 0                | 0           | 0        | $0$       |
-| 0     | 1     | 1                | 1           | 0        | $c_i$     |
-| 1     | 0     | 1                | 1           | 0        | $c_i$     |
-| 1     | 1     | **0**            | **1**       | 1        | $1$       |
+| $a_i$ | $b_i$ | $a_i \oplus b_i$ | $a_i + b_i$ | $a_ib_i$ |
+| ----- | ----- | ---------------- | ----------- | -------- |
+| 0     | 0     | 0                | 0           | 0        |
+| 0     | 1     | 1                | 1           | 0        |
+| 1     | 0     | 1                | 1           | 0        |
+| 1     | 1     | **0**            | **1**       | **1**    |
 
 In den ersten drei Zeilen sind beide Klammern gleich, also auch beide Gleichungen. Nur in der letzten Zeile unterscheiden sie sich, und genau dort ist der zweite Summand $a_ib_i = 1$. Ein ODER mit einer 1 ergibt immer 1 ($x + 1 = 1$), der Wert der Klammer spielt dann keine Rolle. Allgemein gilt: Man darf einen Term ändern, solange sich das nur in Fällen auswirkt, in denen ein anderer Summand die Funktion ohnehin auf 1 setzt.
 

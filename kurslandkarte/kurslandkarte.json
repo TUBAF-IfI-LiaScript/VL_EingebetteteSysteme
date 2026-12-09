@@ -480,10 +480,10 @@
    "wann": "KW 50 · 7.–11.12.",
    "wann_kurz": "KW 50",
    "leitfrage": "Wie addiert und subtrahiert ein Rechner?",
-   "freigegeben": false,
+   "freigegeben": true,
    "status": "ausgearbeitet",
    "block": 3,
-   "pdf": null,
+   "pdf": "../pdf/09_Rechnerarithmetik.pdf",
    "anwendet": [],
    "abschnitte": [
     "Rechnerarithmetik",
