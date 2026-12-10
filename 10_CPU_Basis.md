@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Copilot & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.2
+version:  0.1.3
 language: de
 narrator: Deutsch Female
 
@@ -784,9 +784,19 @@ $5 - 5 = 0$, alle Ergebnisbits sind 0. Das Null-Flag ist genau das, was ein Steu
 `LDA`, `LDB` und `STA` tragen ihre Adresse im folgenden Speicherwort. Der Programmzähler steht auf 0, im Speicher steht
 
 <!-- data-type="none" -->
-| Adresse | 0     | 1  | 2     | 3  | 4       | 5     | 6  | 7–9 | 10 | 11 | 12 |
-| ------- | ----- | -- | ----- | -- | ------- | ----- | -- | --- | -- | -- | -- |
-| Inhalt  | `LDA` | 10 | `LDB` | 11 | `ADD_A` | `STA` | 12 | …   | 3  | 4  | 0  |
+| Adresse | Inhalt  |
+| ------- | ------- |
+| 0       | `LDA`   |
+| 1       | 10      |
+| 2       | `LDB`   |
+| 3       | 11      |
+| 4       | `ADD_A` |
+| 5       | `STA`   |
+| 6       | 12      |
+| 7–9     | …       |
+| 10      | 3       |
+| 11      | 4       |
+| 12      | 0       |
 
 1. Was berechnet das Programm, und welcher Wert steht danach wo?
 2. Beschreiben Sie für `LDA 10` und für `ADD_A` die Schritte Holen, Dekodieren, Ausführen. Wer zeigt jeweils auf den nächsten Befehl?
