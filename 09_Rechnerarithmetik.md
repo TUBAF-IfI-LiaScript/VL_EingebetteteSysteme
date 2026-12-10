@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.6
+version:  0.1.7
 language: de
 narrator: Deutsch Female
 
@@ -1422,7 +1422,7 @@ Diese Punkte fassen die Vorlesung zusammen, von der Darstellung einer Zahl bis z
 
 ## Hausaufgaben
 
-Die Übung am 14. bzw. 17.12. behandelt Rechnerarithmetik und den Weg zur CPU (VL 09 und 10). Teil A prüfen Sie direkt hier, Teil B bringen Sie in die Übung mit (Blatt 3, Aufgaben 3 und 4).
+Die Übung am 14. bzw. 17.12. behandelt Rechnerarithmetik und den Weg zur CPU (VL 09 und 10). Teil A prüfen Sie direkt hier, Teil B bringen Sie in die Übung mit (Blatt 3, Aufgaben 2 und 3).
 
 **Teil A – mit Selbstkontrolle**
 
@@ -1475,20 +1475,20 @@ Das größte Produkt ist $3 \cdot 3 = 9 = 1001_2$, also 4 Bit. Allgemein hat das
 
 **Teil B – für die Übung**
 
-**Aufgabe 5: Zweierkomplement, Carry und Overflow (Blatt 3, Aufgabe 3)**
+**Aufgabe 5: Zweierkomplement, Carry und Overflow (Blatt 3, Aufgabe 2)**
 
 Rechnen Sie mit 8 Bit im Zweierkomplement.
 
-1. Stellen Sie $100$, $-100$, $50$, $-50$, $-1$ und $-128$ dar. Welcher Zahlenbereich ist darstellbar? Warum gibt es $-128$, aber nicht $+128$?
-2. Berechnen Sie binär $100 + 50$, $(-100) + (-50)$, $100 + (-50)$ und $(-100) + 50$. Geben Sie jeweils das 8-Bit-Ergebnis, den Übertrag $C$ aus der höchsten Stelle und das Overflow-Bit $V$ an.
+1. Stellen Sie $100$, $50$, $-50$ und $-128$ dar. Welcher Zahlenbereich ist darstellbar? Warum gibt es $-128$, aber nicht $+128$?
+2. Berechnen Sie binär $100 + 50$ und $100 + (-50)$. Geben Sie jeweils das 8-Bit-Ergebnis, den Übertrag $C$ aus der höchsten Stelle und das Overflow-Bit $V$ an.
 3. Interpretieren Sie dieselben Bitmuster als vorzeichenlose Zahlen (0–255). Wann ist $C$, wann $V$ das richtige Fehlersignal?
 
-**Aufgabe 6: Addierwerke (Blatt 3, Aufgabe 4)**
+**Aufgabe 6: Addierwerke (Blatt 3, Aufgabe 3)**
 
-1. Stellen Sie die Wahrheitstafel eines Volladdierers mit den Eingängen $a_i$, $b_i$, $c_i$ auf und leiten Sie $s_i$ und $c_{i+1}$ her. Woher kennen Sie die Funktion $c_{i+1}$ schon?
-2. Vier Volladdierer bilden einen Ripple-Carry-Addierer. Jedes Gatter braucht eine Laufzeit $\tau$. Nach wie vielen $\tau$ liegt $c_4$ sicher an, wenn alle Eingänge gleichzeitig anliegen? Wie wächst die Zeit mit der Wortbreite?
-3. Erweitern Sie den 4-Bit-Addierer mit einem Steuereingang $SUB$ zu einem Addier-/Subtrahierwerk. Welche Bausteine brauchen Sie, und wohin geht $SUB$?
-4. Beim Carry-Look-Ahead-Addierer ist $G_i = a_ib_i$ und $P_i = a_i \oplus b_i$. Schreiben Sie $c_2$ und $c_3$ nur mit $G$, $P$ und $c_0$. Warum ist das schneller, und warum baut man trotzdem keinen 64-Bit-CLA am Stück?
+Ein Volladdierer berechnet $s_i = a_i \oplus b_i \oplus c_i$ und $c_{i+1} = a_ib_i + c_i(a_i \oplus b_i)$.
+
+1. Vier Volladdierer bilden einen Ripple-Carry-Addierer. Jedes Gatter braucht eine Laufzeit $\tau$. Nach wie vielen $\tau$ liegt $c_4$ sicher an, wenn alle Eingänge gleichzeitig anliegen? Wie wächst die Zeit mit der Wortbreite?
+2. Beim Carry-Look-Ahead-Addierer ist $G_i = a_ib_i$ und $P_i = a_i \oplus b_i$. Schreiben Sie $c_2$ und $c_3$ nur mit $G$, $P$ und $c_0$. Warum ist das schneller, und warum baut man trotzdem keinen 64-Bit-CLA am Stück?
 
 ## Nächste Vorlesung
 

@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Copilot & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.1
+version:  0.1.2
 language: de
 narrator: Deutsch Female
 
@@ -738,7 +738,7 @@ Diese Punkte fassen zusammen, wie aus einem Addierer Schritt für Schritt ein pr
 
 ## Hausaufgaben
 
-Die Übung am 14. bzw. 17.12. behandelt Rechnerarithmetik und den Weg zur CPU (VL 09 und 10). Teil A prüfen Sie direkt hier, Teil B bringen Sie in die Übung mit (Blatt 3, Aufgabe 5).
+Die Übung am 14. bzw. 17.12. behandelt Rechnerarithmetik und den Weg zur CPU (VL 09 und 10). Teil A prüfen Sie direkt hier, Teil B bringen Sie in die Übung mit (Blatt 3, Aufgabe 4).
 
 **Teil A – mit Selbstkontrolle**
 
@@ -779,13 +779,16 @@ $5 - 5 = 0$, alle Ergebnisbits sind 0. Das Null-Flag ist genau das, was ein Steu
 
 **Teil B – für die Übung**
 
-**Aufgabe 4: Ein Programm im Rechner aus VL 10 (Blatt 3, Aufgabe 5)**
+**Aufgabe 4: Ein Programm im Rechner aus VL 10 (Blatt 3, Aufgabe 4)**
 
-`LDA`, `LDB` und `STA` tragen ihre Adresse im folgenden Speicherwort. Im Speicher steht
+`LDA`, `LDB` und `STA` tragen ihre Adresse im folgenden Speicherwort. Der Programmzähler steht auf 0, im Speicher steht
 
-`LDA 10`, `LDB 11`, `ADD_A`, `STA 12`
+<!-- data-type="none" -->
+| Adresse | 0     | 1  | 2     | 3  | 4       | 5     | 6  | 7–9 | 10 | 11 | 12 |
+| ------- | ----- | -- | ----- | -- | ------- | ----- | -- | --- | -- | -- | -- |
+| Inhalt  | `LDA` | 10 | `LDB` | 11 | `ADD_A` | `STA` | 12 | …   | 3  | 4  | 0  |
 
-1. Was berechnet das Programm, und wo steht das Ergebnis?
+1. Was berechnet das Programm, und welcher Wert steht danach wo?
 2. Beschreiben Sie für `LDA 10` und für `ADD_A` die Schritte Holen, Dekodieren, Ausführen. Wer zeigt jeweils auf den nächsten Befehl?
 3. Zählen Sie die Speicherzugriffe des gesamten Programms. Wie viele davon dienen dem Holen von Befehlen?
 4. Was würde sich bei 3. in einer Harvard-Architektur ändern, und warum?

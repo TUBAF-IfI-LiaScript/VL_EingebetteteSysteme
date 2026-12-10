@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.36] - 2026-12-10
+
+### Changed
+- **09_Rechnerarithmetik (0.1.7), 10_CPU_Basis (0.1.2):** Verweise der Hausaufgaben auf Übungsblatt 3 angepasst (Aufgabe zur Hex-Datei entfällt, die übrigen Aufgaben rücken vor: VL 09 → Aufgaben 2 und 3, VL 10 → Aufgabe 4). Hausaufgaben Teil B in VL 09 gekürzt wie das Blatt: Zweierkomplement mit zwei statt vier Additionen, Addierwerke nur noch Ripple-Carry-Laufzeit und Carry-Look-Ahead (Gleichungen des Volladdierers vorgegeben). Hausaufgabe Teil B in VL 10: Speicherinhalt als Tabelle mit Adressen vorgegeben, damit `LDA 10` nicht als „lade den Wert 10“ gelesen wird.
+
 ## [0.7.35] - 2026-12-10
 
 ### Fixed
