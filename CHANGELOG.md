@@ -2,6 +2,22 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.34] - 2026-12-10
+
+### Changed
+- **10_CPU_Basis (0.1.0):** Überarbeitet, bleibt bewusst auf der Ebene von Blockschaltbildern. Modellrechner, Befehlsformate und Register wie MAR/MBR bleiben in VL 11. Abschnittstitel unverändert, weil Blatt 3 und die Kurslandkarte auf sie verweisen.
+  - Ausgangspunkt: Die drei Schaltungen werden als Zutaten gedeutet (Zähler = Programmzähler, Register, Addierwerk = ALU). Dazu ein Quiz.
+  - Schritt 1: vollständige Funktionstabelle der Beispiel-ALU und aller 16 Befehlsworte $F_0F_1F_2Z$, Bedeutung von $Z$ (Zielregister) erklärt, Flags um Null und Negativ ergänzt. Neue Folie „Die ALU in der Simulation“: DigiSim-ALU mit OR/AND/EXOR/ADD über 4-zu-1-MUX, Lampen C, Null, Negativ (alle 1024 Eingaben in DigitalJS 0.14.2 geprüft).
+  - Schritt 2: Programmzähler benannt, Sprung über Status motiviert, Fehlvorstellung „PC enthält den Befehl“, Merke zum Zyklus Holen – Dekodieren – Ausführen.
+  - Schritt 3: Lade-/Speicherbefehle ohne eigene Codes, Adresse im folgenden Speicherwort (wie Blatt 3), Ablauf von `LDA 10` korrigiert, Sequenzdiagramm: Status geht ans Steuerwerk.
+  - Schritt 4: Memory-Mapped I/O gegen eigene E/A-Befehle abgegrenzt.
+  - Von Neumann: Zuordnung der vier Werke zu den Schritten, Prinzipien, neue Folie „Von-Neumann-Flaschenhals und Harvard-Architektur“ mit einem Vergleichsbild (ditaa, Farben wie in den Blockbildern der Schritte 1–4).
+  - Neu: „Und im ATmega328P?“ mit Sketch, der `DDRB`/`PORTB` über die Adressen `0x24`/`0x25` beschreibt (AVR8js: LED an, Ausgabe `0x25`), „Hausaufgaben“ (Teil A mit Selbstkontrolle, Teil B = Blatt 3 Aufgabe 5), „Nächste Vorlesung“. Insgesamt 13 Quizze.
+
+### Fixed
+- **10_CPU_Basis (0.1.0):** Liste der Logikfunktionen passte nicht zur ALU (NOR statt OR). Toggle-Beispiel mit `EOR_A (0101)`: 0101 ist `EOR_B`, und B wurde nie gesetzt. Zähler im Ausgangspunkt hieß „JK-Flip-Flops“, das Bild zeigt D-Flip-Flops. Befehle in „4-Bit-Registern“, aber `LDA` = 10000. „`ADD_A` in einem Zyklus“ (jetzt: ohne zusätzlichen Speicherzugriff). EDVAC-Link auf abelgo.cn ersetzt durch den Nachdruck in den IEEE Annals (doi 10.1109/85.238389).
+- **Kurslandkarte:** Statusflags um Null/Negativ ergänzt, Toggle-Anwendung mit `EOR_B`; neu: Begriff „Von-Neumann-Flaschenhals“, Anwendung „PORTB unter Adresse 0x25“.
+
 ## [0.7.33] - 2026-12-09
 
 ### Fixed

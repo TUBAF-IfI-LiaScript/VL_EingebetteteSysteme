@@ -1,5 +1,5 @@
 {
- "stand": "09.12.2026",
+ "stand": "10.12.2026",
  "version": "0.5.2",
  "kurs": {
   "basis": "https://liascript.github.io/course/?https://raw.githubusercontent.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/master/",
@@ -523,7 +523,7 @@
    "wann": "KW 50 · 7.–11.12.",
    "wann_kurz": "KW 50",
    "leitfrage": "Wie wird aus einem Addierer ein Prozessor?",
-   "freigegeben": false,
+   "freigegeben": true,
    "status": "ausgearbeitet",
    "block": 3,
    "pdf": null,
@@ -532,11 +532,16 @@
     "Von mathematischen Operationen zur CPU",
     "Ausgangspunkt",
     "Schritt 1 - Operationsauswahl",
+    "Die ALU in der Simulation",
     "Schritt 2 - Sequenz von Berechnungen",
     "Schritt 3 - Handhabung der Daten",
     "Schritt 4 - Ein- und Ausgaben",
     "1945: Von-Neumann-Architektur",
-    "Was Sie heute mitnehmen"
+    "Von-Neumann-Flaschenhals und Harvard-Architektur",
+    "Und im ATmega328P?",
+    "Was Sie heute mitnehmen",
+    "Hausaufgaben",
+    "Nächste Vorlesung"
    ]
   },
   {
@@ -1951,7 +1956,7 @@
    "abschnitt": 3,
    "ebene": 2,
    "code": false,
-   "erklaerung": "Einzelne Bits, die Besonderheiten des letzten Ergebnisses melden – etwa Carry, Overflow oder Fehler bei Division durch Null.",
+   "erklaerung": "Einzelne Bits, die Besonderheiten des letzten Ergebnisses melden – Übertrag (C), Überlauf (V), Null, Negativ oder Fehler bei Division durch Null. Das Steuerwerk wertet sie für Sprünge aus.",
    "fehlvorstellung": null
   },
   {
@@ -1970,7 +1975,7 @@
    "name": "Steuerwerk",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 4,
+   "abschnitt": 5,
    "ebene": 1,
    "code": false,
    "erklaerung": "Holt Befehle aus dem Speicher, interpretiert sie, konfiguriert die ALU und wertet ihre Statusinformationen aus – es trennt die Befehle von den einzelnen Steuerleitungen.",
@@ -1981,7 +1986,7 @@
    "name": "LDA / STA",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 5,
+   "abschnitt": 6,
    "ebene": 2,
    "code": true,
    "erklaerung": "Lade- und Speicherbefehle, die Daten von einer Speicheradresse in ein Register holen bzw. dorthin zurückschreiben; sie brauchen einen zusätzlichen Speicherzugriff.",
@@ -1992,7 +1997,7 @@
    "name": "Fetch–Decode–Execute",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 5,
+   "abschnitt": 6,
    "ebene": 1,
    "code": false,
    "erklaerung": "Grundtakt jeder CPU: Befehl an der Adresse des Programmzählers holen, dekodieren, ggf. Operanden laden, ausführen, Programmzähler weitersetzen.",
@@ -2003,7 +2008,7 @@
    "name": "Adressbus und Datenbus",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 5,
+   "abschnitt": 6,
    "ebene": 2,
    "code": false,
    "erklaerung": "Zwei Verbindungswege zum Speicher: Über den Adressbus wird gesagt, welche Speicherstelle gemeint ist, über den Datenbus fließt ihr Inhalt.",
@@ -2014,7 +2019,7 @@
    "name": "Memory Mapped I/O",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 6,
+   "abschnitt": 7,
    "ebene": 2,
    "code": false,
    "erklaerung": "Ein- und Ausgabegeräte erscheinen für das Programm wie gewöhnliche Speicheradressen.",
@@ -2025,10 +2030,21 @@
    "name": "Von-Neumann-Architektur",
    "linie": "rechner",
    "vl": 10,
-   "abschnitt": 7,
+   "abschnitt": 8,
    "ebene": 1,
    "code": false,
    "erklaerung": "Bauplan von 1945: Programm und Daten liegen gemeinsam in einem Speicher; dazu kommen Rechenwerk, Steuerwerk und Ein-/Ausgabewerk.",
+   "fehlvorstellung": null
+  },
+  {
+   "id": "flaschenhals",
+   "name": "Von-Neumann-Flaschenhals",
+   "linie": "rechner",
+   "vl": 10,
+   "abschnitt": 9,
+   "ebene": 2,
+   "code": false,
+   "erklaerung": "Befehle und Daten teilen sich den Weg zum Speicher und müssen nacheinander geholt werden; ein LDA greift dreimal auf den Speicher zu, nur einmal für das Datum.",
    "fehlvorstellung": null
   },
   {
@@ -3265,6 +3281,16 @@
    "text": "trennt Programm und Daten, anders als die"
   },
   {
+   "von": "von_neumann",
+   "nach": "flaschenhals",
+   "text": "hat als Engpass den"
+  },
+  {
+   "von": "harvard",
+   "nach": "flaschenhals",
+   "text": "umgeht mit getrennten Bussen den"
+  },
+  {
    "von": "ddrx",
    "nach": "register",
    "text": "ist ein"
@@ -3714,10 +3740,22 @@
    "fach": "Rechnerbau",
    "vl": 10,
    "abschnitt": 3,
-   "datensatz": "Erstes „Programm“ als Folge von ALU-Steuerworten: ADD_B wiederholt zählt hoch, EOR_A wiederholt schaltet ein Bit hin und her",
+   "datensatz": "Erstes „Programm“ als Folge von ALU-Steuerworten: ADD_B wiederholt zählt hoch, EOR_B wiederholt schaltet ein Bit hin und her",
    "schlagworte": [
     "alu",
     "befehlscodierung"
+   ],
+   "herkunft": "lehrende"
+  },
+  {
+   "id": "a_mmio_portb",
+   "titel": "PORTB unter Adresse 0x25",
+   "fach": "Programmierung",
+   "vl": 10,
+   "abschnitt": 10,
+   "datensatz": "Ein Sketch schreibt über einen Zeiger auf die Adressen 0x24 (DDRB) und 0x25 (PORTB) und schaltet so die LED an Pin 13 – ohne pinMode und digitalWrite",
+   "schlagworte": [
+    "memory_mapped_io"
    ],
    "herkunft": "lehrende"
   },
@@ -3726,7 +3764,7 @@
    "titel": "First Draft of a Report on the EDVAC",
    "fach": "Geschichte",
    "vl": 10,
-   "abschnitt": 7,
+   "abschnitt": 8,
    "datensatz": "Aufsatz von John von Neumann (1945); Teile der Ideen schon bei Konrad Zuse (Z1, Z3)",
    "schlagworte": [
     "von_neumann"

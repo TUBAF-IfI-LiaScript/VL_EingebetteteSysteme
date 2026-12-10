@@ -64,7 +64,7 @@ TERMINE = [
 assert len(TERMINE) == ANZAHL
 
 # ---- Freigabe: Begriffe einer Vorlesung erscheinen erst nach ihr in der Karte.
-FREIGEGEBEN = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+FREIGEGEBEN = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 
 # ---- Leitfragen
 LEITFRAGE = {
@@ -201,7 +201,7 @@ B = [
     ('cla', 'Carry-Look-Ahead-Addierer', 'rechner', 9, 'Carry Look Ahead Addierer', 2, 0, 'Berechnet alle Überträge parallel aus „Generate“ und „Propagate“ jeder Stelle statt sie durchzureichen; schneller, braucht aber Gatter mit vielen Eingängen, daher in Blöcken eingesetzt.', None),
     ('csa', 'Carry-Save-Addierer', 'rechner', 9, 'Carry Save Addierer', 2, 0, 'Addiert drei Zahlen auf einmal und gibt Summe ohne Überträge und Überträge getrennt aus; lohnt sich, wenn viele Summanden zusammenkommen, etwa bei der Multiplikation.', None),
     ('alu', 'ALU (Rechenwerk)', 'rechner', 10, 'Schritt 1 - Operationsauswahl', 1, 0, 'Arithmetisch-logische Einheit: führt je nach Steuerbits eine von mehreren Operationen (z. B. ADD, SUB, AND, Shift) auf den Registern A und B aus.', None),
-    ('statusflags', 'Statusflags', 'rechner', 10, 'Schritt 1 - Operationsauswahl', 2, 0, 'Einzelne Bits, die Besonderheiten des letzten Ergebnisses melden – etwa Carry, Overflow oder Fehler bei Division durch Null.', None),
+    ('statusflags', 'Statusflags', 'rechner', 10, 'Schritt 1 - Operationsauswahl', 2, 0, 'Einzelne Bits, die Besonderheiten des letzten Ergebnisses melden – Übertrag (C), Überlauf (V), Null, Negativ oder Fehler bei Division durch Null. Das Steuerwerk wertet sie für Sprünge aus.', None),
     ('befehlscodierung', 'Befehl als Bitmuster', 'rechner', 10, 'Schritt 1 - Operationsauswahl', 2, 0, 'Die Steuerbits der ALU (F0–F2, Z) bekommen Namen wie ADD_B – ein Befehl ist zunächst nichts anderes als ein Bitmuster an den Steuerleitungen.', None),
     ('steuerwerk', 'Steuerwerk', 'rechner', 10, 'Schritt 2 - Sequenz von Berechnungen', 1, 0, 'Holt Befehle aus dem Speicher, interpretiert sie, konfiguriert die ALU und wertet ihre Statusinformationen aus – es trennt die Befehle von den einzelnen Steuerleitungen.', None),
     ('lda_sta', 'LDA / STA', 'rechner', 10, 'Schritt 3 - Handhabung der Daten', 2, 1, 'Lade- und Speicherbefehle, die Daten von einer Speicheradresse in ein Register holen bzw. dorthin zurückschreiben; sie brauchen einen zusätzlichen Speicherzugriff.', None),
@@ -209,6 +209,7 @@ B = [
     ('adress_datenbus', 'Adressbus und Datenbus', 'rechner', 10, 'Schritt 3 - Handhabung der Daten', 2, 0, 'Zwei Verbindungswege zum Speicher: Über den Adressbus wird gesagt, welche Speicherstelle gemeint ist, über den Datenbus fließt ihr Inhalt.', None),
     ('memory_mapped_io', 'Memory Mapped I/O', 'rechner', 10, 'Schritt 4 - Ein- und Ausgaben', 2, 0, 'Ein- und Ausgabegeräte erscheinen für das Programm wie gewöhnliche Speicheradressen.', None),
     ('von_neumann', 'Von-Neumann-Architektur', 'rechner', 10, '1945: Von-Neumann-Architektur', 1, 0, 'Bauplan von 1945: Programm und Daten liegen gemeinsam in einem Speicher; dazu kommen Rechenwerk, Steuerwerk und Ein-/Ausgabewerk.', None),
+    ('flaschenhals', 'Von-Neumann-Flaschenhals', 'rechner', 10, 'Von-Neumann-Flaschenhals und Harvard-Architektur', 2, 0, 'Befehle und Daten teilen sich den Weg zum Speicher und müssen nacheinander geholt werden; ein LDA greift dreimal auf den Speicher zu, nur einmal für das Datum.', None),
     ('befehlssatz', 'Befehlssatz', 'rechner', 11, 'Wortformate', 1, 0, 'Liste aller Befehle, die ein Prozessor direkt ausführt – beim Modellrechner 16 Befehle von HLT über Sprünge bis ADD, AND, XOR.', None),
     ('befehlsformat', 'Befehlsformat / Opcode', 'rechner', 11, 'Wortformate', 1, 0, 'Ein 16-Bit-Befehlswort teilt sich in 4 Bit Operationscode und 12 Bit Adresse – jedes Bit mehr für den Opcode halbiert den adressierbaren Speicher.', None),
     ('assembler', 'Assemblerprogramm', 'rechner', 11, 'Wie sieht ein Programm dann aus?', 2, 0, 'Programm aus Befehlskürzeln (Mnemonics) wie LDA, ADD, JMP, die eins zu eins in Maschinenbefehle übersetzt werden; Hochsprachen erzeugt ein Compiler.', None),
@@ -391,6 +392,8 @@ R = [
     ('memory_mapped_io', 'mmio', 'wird umgesetzt als'),
     ('atmega328', 'harvard', 'ist aufgebaut nach der'),
     ('harvard', 'von_neumann', 'trennt Programm und Daten, anders als die'),
+    ('von_neumann', 'flaschenhals', 'hat als Engpass den'),
+    ('harvard', 'flaschenhals', 'umgeht mit getrennten Bussen den'),
     ('ddrx', 'register', 'ist ein'),
     ('taktgenerator', 'takt', 'liefert den'),
     ('abstraktion_prog', 'abstraktionsebenen', 'ordnet sich ein in die'),
@@ -428,7 +431,8 @@ A = [
     ('a_null_komma_eins', 'Tausendmal 0,1 addieren', 'Programmierung', 9, 'Gebrochene Zahlen', 'Sketch auf dem ATmega328P, dessen float-Summe 99,99905 statt 100 ergibt, weil 0,1 binär nicht exakt darstellbar ist; der Vergleich mit == schlägt fehl', ['binaerbruch', 'gleitkomma'], 'lehrende'),
     ('a_add_adc', '16-Bit-Addition mit add und adc', 'Programmierung', 9, 'Und im ATmega328P?', 'Der Compiler übersetzt eine int-Addition in add r24, r22 für die unteren und adc r25, r23 für die oberen Bytes; das Carry-Flag reicht den Übertrag weiter wie zwischen zwei Volladdierern', ['carry_overflow', 'ripple_carry'], 'lehrende'),
     ('a_multiplizierer', 'Multiplizieren mit Partialprodukten', 'Rechnerbau', 9, 'Exkurs: Multiplikation', '211 × 206 = 43466: Partialprodukte per UND, Aufsummieren mit Carry-Save-Stufen und abschließender Addition', ['csa', 'volladdierer'], 'lehrende'),
-    ('a_inkrement_toggle', 'Inkrementieren und Togglen mit der ALU', 'Rechnerbau', 10, 'Schritt 1 - Operationsauswahl', 'Erstes „Programm“ als Folge von ALU-Steuerworten: ADD_B wiederholt zählt hoch, EOR_A wiederholt schaltet ein Bit hin und her', ['alu', 'befehlscodierung'], 'lehrende'),
+    ('a_inkrement_toggle', 'Inkrementieren und Togglen mit der ALU', 'Rechnerbau', 10, 'Schritt 1 - Operationsauswahl', 'Erstes „Programm“ als Folge von ALU-Steuerworten: ADD_B wiederholt zählt hoch, EOR_B wiederholt schaltet ein Bit hin und her', ['alu', 'befehlscodierung'], 'lehrende'),
+    ('a_mmio_portb', 'PORTB unter Adresse 0x25', 'Programmierung', 10, 'Und im ATmega328P?', 'Ein Sketch schreibt über einen Zeiger auf die Adressen 0x24 (DDRB) und 0x25 (PORTB) und schaltet so die LED an Pin 13 – ohne pinMode und digitalWrite', ['memory_mapped_io'], 'lehrende'),
     ('a_edvac', 'First Draft of a Report on the EDVAC', 'Geschichte', 10, '1945: Von-Neumann-Architektur', 'Aufsatz von John von Neumann (1945); Teile der Ideen schon bei Konrad Zuse (Z1, Z3)', ['von_neumann'], 'lehrende'),
     ('a_rechtsshift', 'Variabler Rechtsshift in Software', 'Programmierung', 11, 'Wie sieht ein Programm dann aus?', 'Assemblerprogramm für den Modellrechner, das einen Rechtsshift um bis zu 15 Stellen aus wiederholten RAL-Linksrotationen zusammensetzt', ['assembler', 'befehlssatz', 'akkumulator'], 'lehrende'),
     ('a_simulator', 'Simulator des Modellrechners', 'Rechnerbau', 11, 'Elemente des Modelle-Rechners', 'Web-Simulation (Fabian Bär) für Speicher, Rechenwerk und den manuell getakteten Gesamtrechner', ['mar_mbr', 'akkumulator', 'pc_ir'], 'lehrende'),
@@ -468,5 +472,5 @@ for v in range(ANZAHL):
 kern.erzeuge(
     repo=REPO, kurs=KURS, termine=T, bloecke=BLOECKE, linien=LINIEN,
     begriffe=B, beziehungen=R, faeden=F, anwendungen=A, leitfragen=LEITFRAGE, freigegeben=FREIGEGEBEN,
-    karte="kurslandkarte", startseite="index.html", pdf_ordner="pdf", pdf_termine={0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+    karte="kurslandkarte", startseite="index.html", pdf_ordner="pdf", pdf_termine={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
 )
