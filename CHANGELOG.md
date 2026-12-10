@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.35] - 2026-12-10
+
+### Fixed
+- **10_CPU_Basis (0.1.1):** ALU-Simulation schmaler angeordnet; im PDF waren Ergebnisanzeigen und Lampen rechts abgeschnitten.
+
 ## [0.7.34] - 2026-12-10
 
 ### Changed

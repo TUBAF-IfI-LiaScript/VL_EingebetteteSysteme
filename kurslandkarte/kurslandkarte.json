@@ -526,7 +526,7 @@
    "freigegeben": true,
    "status": "ausgearbeitet",
    "block": 3,
-   "pdf": null,
+   "pdf": "../pdf/10_CPU_Basis.pdf",
    "anwendet": [],
    "abschnitte": [
     "Von mathematischen Operationen zur CPU",
