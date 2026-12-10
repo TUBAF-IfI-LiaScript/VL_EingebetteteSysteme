@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.38] - 2026-12-10
+
+### Fixed
+- **10_CPU_Basis (0.1.3):** Speichertabelle der Hausaufgabe hochkant, im PDF war sie nach Spalte 3 abgeschnitten.
+
 ## [0.7.36] - 2026-12-10
 
 ### Changed
