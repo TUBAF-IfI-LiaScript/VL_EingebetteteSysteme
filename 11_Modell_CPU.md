@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.0.12
+version:  0.1.0
 language: de
 narrator: Deutsch Female
 
@@ -29,7 +29,7 @@ gray: @mark(gray,@0)
 | **Veranstaltung:**       | @config.lecture                                                                                          |
 | **Semester:**            | @config.semester                                                                                         |
 | **Hochschule:**          | `Technische Universität Freiberg`                                                                        |
-| **Inhalte:**             | `Modell-CPU-Implementierung, Instruktionszyklus, praktische CPU-Simulation`                            |
+| **Inhalte:**             | `Modellrechner, Befehlszyklus, Register-Transfer-Sprache, Steuerwerk, Mikroprogramme, Ausblick Pipeline` |
 | **Link auf GitHub:**     | https://github.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/blob/master/11_Modell_CPU.md             |
 | **Autoren:**             | @author                                                                                                  |
 
@@ -42,7 +42,8 @@ gray: @mark(gray,@0)
 + Befehls- und Datenformat des Modellrechners erklären und ein kurzes Assemblerprogramm für ihn schreiben,
 + die Register des Modellrechners benennen und den Befehlszyklus aus Holen, Dekodieren und Ausführen Takt für Takt in Register-Transfer-Sprache beschreiben,
 + erklären, wie das Steuerwerk als Schaltwerk aus Taktgenerator, Befehlsdekoder, Status-Flip-Flops und Schaltnetz aufgebaut ist,
-+ ein festverdrahtetes mit einem mikroprogrammierten Steuerwerk sowie horizontale mit vertikaler Mikroprogrammierung vergleichen.
++ ein festverdrahtetes mit einem mikroprogrammierten Steuerwerk sowie horizontale mit vertikaler Mikroprogrammierung vergleichen,
++ begründen, warum der ATmega328P einen Befehl in einem Takt ausführt, wo der Modellrechner 16 Taktschritte braucht (Register statt Akkumulator, Harvard, Pipeline).
 
 <!-- kurslandkarte:knopf-start -->
 
@@ -129,25 +130,28 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 @endditaa
 ```
 
-Der Prozessor ist die Einheit eines Rechners, die Daten nach einem vom Anwender spezifizierten Programm manipuliert. Das Programm wird als eine Folge von Anweisungen oder Befehlen für die CPU formuliert. Die CPU besteht daher:
+    --{{0}}--
+So endete die letzte Vorlesung: ein Steuerwerk, das Befehle aus dem Speicher holt, eine ALU mit den Registern A und B, Speicher und Ein-/Ausgabe. Heute machen wir daraus einen Rechner, den man Takt für Takt verfolgen kann.
 
-1. aus einer Komponente, welche die Befehle liest, interpretiert und die korrekte Folge der Befehlsabarbeitung einhält - das Steuerwerk
-2. aus einer Komponente, welche die Operationen auf den Daten, die durch die Befehle spezifiziert werden, ausführt
+Das Bild zeigt den Rechner aus VL 10. Der Prozessor besteht aus zwei Teilen:
 
-Das Steuerwerk besteht im wesentlichen aus einem Befehlsdecoder und einer Ablaufsteuerung. Befehle werden aus dem Befehlsspeicher gelesen und dekodiert.
+1. dem **Steuerwerk**: Es liest die Befehle, dekodiert sie und hält die Reihenfolge ein. Der Programmzähler bestimmt, welcher Befehl als Nächstes kommt. Die Ablaufsteuerung erzeugt für jeden Befehl die Steuersignale, um Daten zu lesen, im Datenpfad zu bearbeiten und die Ergebnisse zu speichern.
+2. dem **Datenpfad** (Rechenwerk): der ALU und den Registern, in denen Daten während der Verarbeitung liegen. Er meldet Statussignale an das Steuerwerk zurück, etwa „Ergebnis negativ“. Davon hängen bedingte Sprünge ab.
 
-<!-- data-type="none" -->
-| Befehl | Codierung | $F_0-F_2$ | $Z$ | $S_0-S_1$ |
-|--------|-----------|-----------|-----|-----------|
-| ADD_B  | 0110      | 011       | 0   | 11        |
+Offen blieb in VL 10, wie das Steuerwerk intern arbeitet. Dafür entwerfen wir heute einen vollständigen **Modellrechner**. Er ist so einfach, dass wir jeden Takt aufschreiben können, und hat die gleiche Struktur wie echte Prozessoren.
 
-Der Programmzähler berechnet welcher Befehl im nächsten Schritt bearbeitet werden soll. Die Ablaufsteuerung erzeugt, entsprechend dem auszuführenden Befehl, die Steuer- oder Kontrollsignale, um Daten zu lesen, im Datenpfad zu bearbeiten und die Resultate zu speichern.
+> [!IMPORTANT] Merke: Was sich gegenüber VL 10 ändert
+>
+> | VL 10                                                     | heute: Modellrechner                                                                       |
+> | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+> | zwei Register A und B, das Bit $Z$ wählt das Ziel         | nur **ein** Register A, der **Akkumulator**; das Ergebnis landet immer in A                 |
+> | beide Operanden stehen in Registern                       | der zweite Operand kommt direkt **aus dem Speicher**: `ADD addr` rechnet $A + M[addr]$     |
+> | 4-Bit-Befehlswort, die Adresse steht im folgenden Wort    | **16-Bit-Befehlswort**: 4 Bit Opcode und 12 Bit Adresse in **einem** Wort                  |
+> | Steuerwerk als Kasten                                     | Steuerwerk mit Programmzähler, Befehlsregister, **MAR** und **MBR**, Takt für Takt         |
+>
+> Warum nur ein Register? Mit einem einzigen Register muss kein Befehl angeben, mit welchem Register er arbeitet. Alle 12 Adressbits bleiben für den Speicher. So waren frühe Minirechner wie die PDP-8 (1965) gebaut: ein Akkumulator, Schalter an der Frontplatte und ein Befehlssatz, der auf eine Seite passt.
 
-Bei der Bearbeitung der Daten werden vom Datenpfad Statussignale generiert, die wiederum den Ablauf des Programms beeinflussen können, wie z.B. eine Programmverzweigung, die abhängig davon ist, ob das Resultat einer Berechnung größer oder kleiner einem bestimmten Wert ist.
-
-Der Datenpfad besteht aus der ALU, die im einfachsten Falle arithmetische und logische Grundoperationen ausführen kann und einem Registersatz, in dem Daten bei der Verarbeitung zwischengespeichert werden.
-
-Auf dieser Basis wollen wir nun einen Modellrechner entwerfen, an dem die zentralen Komponenten eingehender Untersucht werden können. Wo fangen wir an?
+Wo fangen wir an?
 
 ## Wortformate
 
@@ -161,28 +165,30 @@ hat weitreichende Auswirkungen auf die Rechnerarchitektur insgesamt.
 
 Da Befehle und Daten **in unserem Modellrechner** in ein- und demselben Schreib/Lesespeicher stehen, muss die Wortbreite der Speicherschnittstelle auch für das Befehlswort berücksichtigt werden. Für unseren Modellrechner wählen wir eine Wortbreite von 16 Bit.
 
-Welche Befehle soll unser Modellrechner nativ umsetzen können? Wir gehen von einem einfachen System aus, das arithmetisch/logische Operationen umsetzt, Sprünge realisiert und Eingaben von einem Schalterfeld lesen kann.
+Welche Befehle soll unser Modellrechner nativ umsetzen können? Wir gehen von einem einfachen System aus, das arithmetisch/logische Operationen umsetzt, Sprünge realisiert, Eingaben von einem Schalterfeld liest und Werte ausgibt. Mit 4 Bit lassen sich $2^4 = 16$ Befehle codieren:
 
-| Opcode | Mnemonic | Opperand | Beschreibung                                                                                                                                                                                         |     |
-| ------ | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0000   | HLT      |          | HLT hält den Computer an. Kann auch manuell eingegeben werden. Nach HLT  kann der Rechner nur  manuell gestartet werden. Fortsetzung beim nächsten Befehl.                                            |
-| 0001   | JMA      | addr     | (Jump on Minus) Bedingter Sprung. Wenn das Ergebnis einer Berechnung negativ ist. Die Adresse  "addr" wird in den Befehlszähler geladen. Der nächste Befehl wird von "addr" genommen.                |
-| 0010   | JMP      | addr     | Unbedingter Sprung. Die Adresse "addr" wird in den Befehlszähler geladen. Der nächste  Befehl wird von "addr" genommen.                                                                              |
-| 0011   | JSR      | addr     | Unterprogrammsprung. Die Adresse, die im Befehlszähler enthalten ist, wird ins Register A geladen. Die Adresse "addr" wird in den Befehlszähler geladen. Der nächste Befehl wird von "addr" geladen. |
-| 0100   | SWR       |          | (Copy Switch Register to A) Der Zustand der  Schalter wird in das Register A  geladen.                                                                                                               |
-| 0101   | RAL      |          | (Rotate A Left) Zyklischer Links-Shift. Der Inhalt von Register A wird um 1 Stelle nach  links rotiert. Ringshift : Bit A0 ← Bit A15                                                                 |
-| 0110   | INP      |          |  INPUT                                                                                                                                                                                                |
-| 0111   | OUT      |          | OUTPUT                                                                                                                                                                                               |
-| 1000   | NOT      |          | Komplementbildung des Inhalts von Register A.                                                                                                                                                        |
-| 1001   | LDA      | addr     | Laden des Registers A von Speicheradresse addr.                                                                                                                                                      |
-| 1010   | STA      | addr     | Speichern des Registerinhalts auf Speicheradresse addr .                                                                                                                                             |
-| 1011   | ADD      | addr     | Inhalt des Speicherwortes mit Adresse adr wird auf den Inhalt des Registers A addiert. Der  ursprünglich Inhalt von A wird mit dem Ergebnis überschrieben.                                           |
-| 1100   | XOR      | addr     | Inhalt des Speicherwortes mit Adresse adr wird mit dem Inhalt des Registers A durch XOR verknüpft. Der ursprüngliche Inhalt von A wird mit dem Ergebnis überschrieben.                       |
-| 1101   | AND      | addr     | Inhalt des Speicherwortes mit Adresse adr wird mit dem Inhalt des Registers a durch log.  UND verknüpft. Der ursprünglich Inhalt von A wird mit dem Ergebnis überschrieben.                          |
-| 1110   | IOR      | addr     | Inhalt des Speicherwortes mit Adresse adr wird mit dem Inhalt des Registers A durch log.  ODER verknüpft. Der ursprünglich Inhalt von A wird mit dem Ergebnis überschrieben.                         |
-| 1111   | NOP      |          | (No Operation) Der Befehlszähler wird um 1 erhöht.                                                                                                                                                  |
+| Opcode | Mnemonic | Operand | Beschreibung                                                                                                                                                                |
+| ------ | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0000   | HLT      |         | (Halt) Hält den Rechner an. Er kann nur von Hand wieder gestartet werden und setzt dann beim nächsten Befehl fort.                                                          |
+| 0001   | JMA      | addr    | (Jump on Minus) Bedingter Sprung: Ist A negativ ($A_{15} = 1$), wird `addr` in den Programmzähler geladen und der nächste Befehl von `addr` geholt. Sonst geht es mit dem folgenden Befehl weiter. |
+| 0010   | JMP      | addr    | (Jump) Unbedingter Sprung: `addr` wird in den Programmzähler geladen.                                                                                                       |
+| 0011   | JSR      | addr    | (Jump to Subroutine) Unterprogrammsprung: Der Programmzähler, also die Adresse des folgenden Befehls, wird nach A kopiert, dann wird `addr` in den Programmzähler geladen.   |
+| 0100   | SWR      |         | (Switch Register) Der Zustand der 16 Schalter an der Frontplatte wird nach A geladen.                                                                                        |
+| 0101   | RAL      |         | (Rotate A Left) A wird um eine Stelle zyklisch nach links rotiert: Bit $A_{15}$ wandert nach $A_0$.                                                                           |
+| 0110   | INP      |         | (Input) Ein Wort von einem Eingabegerät wird nach A geladen. Im Simulator nicht umgesetzt.                                                                                   |
+| 0111   | OUT      |         | (Output) A wird in das Ausgaberegister kopiert, z. B. auf eine Lampenreihe.                                                                                                  |
+| 1000   | NOT      |         | A wird bitweise invertiert (Einerkomplement).                                                                                                                                |
+| 1001   | LDA      | addr    | (Load A) $A \leftarrow M[addr]$                                                                                                                                              |
+| 1010   | STA      | addr    | (Store A) $M[addr] \leftarrow A$                                                                                                                                             |
+| 1011   | ADD      | addr    | $A \leftarrow A + M[addr]$, der alte Inhalt von A wird überschrieben.                                                                                                        |
+| 1100   | XOR      | addr    | $A \leftarrow A \oplus M[addr]$, bitweise                                                                                                                                    |
+| 1101   | AND      | addr    | $A \leftarrow A \land M[addr]$, bitweise                                                                                                                                     |
+| 1110   | IOR      | addr    | (Inclusive OR) $A \leftarrow A \lor M[addr]$, bitweise                                                                                                                       |
+| 1111   | NOP      |         | (No Operation) Es passiert nichts außer dem Weiterzählen des Programmzählers.                                                                                                |
 
-Nun muss die Aufteilung ein Befehlswort in ein Feld für den Operationscode und ein Feld zur Adressierung des Operanden aufgeteilt werden. Mit 16 Bit für das Operandenfeld können insgesamt 64 k Worte adressiert werden. Jedes Bit, das wir für die Codierung der Befehle brauchen, halbiert diesen Wert. Als einen Kompromiss zwischen der Größe des Speicheradressraums und einem Befehlssatz, der die wesentlichen arithmetisch/logischen Operationen enthält, nehmen wir eine Aufteilung vor in ein:
+Der Befehlssatz kennt keine Subtraktion und keinen Rechtsshift. Beides muss ein Programm aus `NOT`, `ADD` und `RAL` zusammensetzen.
+
+Nun muss das Befehlswort in ein Feld für den Operationscode und ein Feld für die Adresse des Operanden aufgeteilt werden. Mit 16 Bit für die Adresse könnten wir $2^{16}$ = 64 K Worte adressieren. Jedes Bit, das wir für den Opcode brauchen, halbiert diesen Wert. Als Kompromiss zwischen der Größe des Adressraums und einem Befehlssatz mit den wesentlichen arithmetisch/logischen Operationen teilen wir so auf:
 
 Befehlsformat:
 
@@ -190,7 +196,7 @@ Befehlsformat:
 @startditaa
 15         12 11                             0
 +------------+-------------------------------+
-|c00F OPCODE | cFF0 Operantenaddresse        |
+|c00F OPCODE | cFF0 Operandenadresse         |
 +------------+-------------------------------+
 @endditaa
 ```
@@ -206,114 +212,138 @@ Datenformat:
 @endditaa
 ```
 
-Negative Zahlen werden im Zweierkomplement dargestellt.
+Negative Zahlen werden im Zweierkomplement dargestellt (VL 09). Ein Wort ist negativ, wenn Bit 15 gesetzt ist; genau dieses Bit prüft `JMA`.
+
+Befehl und Datum haben dieselbe Breite, man sieht einem Speicherwort nicht an, was es ist (VL 10). Das Wort `1011 0000 1000 0010` ist als Befehl `ADD 0x082`, als Zahl $-20350$.
+
+**Wie viele Speicherworte kann der Modellrechner mit seinem Adressfeld ansprechen?**
+
+[[4096]]
+***************************************************************
+
+Das Adressfeld hat 12 Bit, also $2^{12} = 4096$ Worte zu je 16 Bit. Bräuchte der Opcode ein fünftes Bit, blieben 11 Adressbits und nur noch 2048 Worte.
+
+***************************************************************
 
 ## Wie sieht ein Programm dann aus?
 
-> __Aufgabe:__ Implementieren Sie einen variablen Rechtsshift - der Nutzer gibt bis zu 15 Shiftschritte an, die ausgeführt werden sollen.**
+> **Aufgabe:** Implementieren Sie einen variablen Rechtsshift: Der Nutzer gibt an, um wie viele Stellen (0 bis 15) ein Wort zyklisch nach rechts rotiert werden soll.
 
-> __Herausforderung:__ Wir haben nur einen 1-Schritt zyklischen Linksschift auf dem Modellrechner vorgesehen. Die Lösung muss in Software realisiert werden.
+> **Herausforderung:** Der Modellrechner kann nur um eine Stelle nach links rotieren (`RAL`). Der Rechtsshift muss in Software entstehen.
 
-Das eigentliche Programm belegt 16 aufeinander folgende Speicherplätze zwischen $0001000$ und $00011111$. Die nächste Spalte gibt die binäre Repräsentation des
-Programms an. Die mnemotechnische Darstellung und ein Kommentarfeld folgen.
+Die Idee: Ein 16-Bit-Wort, das 16-mal nach links rotiert wird, ist wieder das alte Wort. Eine Rotation um $AR$ Stellen nach rechts ist deshalb dasselbe wie $16 - AR$ Rotationen nach links.
 
-Unser Rechner wird nur ein echtes Register $A$ haben. Entsprechend müssen wir die Variablen im Speicher ablegen und von dort wieder laden. Das Programm besteht dann aus zwei Teilen
-
-<!-- data-type="none" -->
-| Adresse  | Speicherinhalt    |                      Programmzeilen                      | Kommentar                                                               |
-|----------|-------------------|:--------------------------------------------------------:|-------------------------------------------------------------------------|
-| 00010000 | $1001$ $10000001$ | `         LDA 10000001`<!-- style="white-space: pre;"--> | Lade Anzahl der Rechts-Shifts aus dem Speicher $10000001$ in Register a |
-| 00010001 | $1000$ XXXXXXXXX  | `         NOT         `<!-- style="white-space: pre;"--> | Komplementieren von a                                                   |
-| 00010010 | $1011$ $10000010$ | `         ADD 10000010`<!-- style="white-space: pre;"--> | 2-Komplement                                                            |
-| 00010011 | $1011$ $10000100$ | `         ADD 10000100`<!-- style="white-space: pre;"--> | Berechne : 16 + (-AR)                                                   |
-| 00010100 | $1010$ $10000011$ | `         STA 10000011`<!-- style="white-space: pre;"--> | Speichere Anzahl der Links-Shifts                                       |
-| 00010101 | $1001$ $10000000$ | ` NEXT:   LDA 10000000`<!-- style="white-space: pre;"--> | Lade Datum                                                              |
-| 00010110 | $0101$ XXXXXXXXX  | `         RAL         `<!-- style="white-space: pre;"--> | Links-Shift                                                             |
-| 00010111 | $1010$ $10000000$ | `         STA 10000000`<!-- style="white-space: pre;"--> | Speichere Datum                                                         |
-| 00011000 | $1001$ $10000010$ | `         LDA 10000010`<!-- style="white-space: pre;"--> | Lade  Konstante “1“                                                     |
-| 00011001 | $1000$ XXXXXXXXX  | `         NOT         `<!-- style="white-space: pre;"--> | Komplementieren von a                                                   |
-| 00011010 | $1011$ $10000010$ | `         ADD 10000010`<!-- style="white-space: pre;"--> | 2-Komplement                                                            |
-| 00011011 | $1011$ $10000011$ | `         ADD 10000011`<!-- style="white-space: pre;"--> | Decrementiere Anzahl der L-Shifts                                       |
-| 00011100 | $1010$ $10000011$ | `         STA 10000011`<!-- style="white-space: pre;"--> | Speichere verbleibende Anzahl der L-Shifts                              |
-| 00011101 | $0001$ $00011111$ | `         JMA DONE    `<!-- style="white-space: pre;"--> | Bed. Sprung, wenn alle L-Shifts ausgeführt wurden                       |
-| 00011110 | $0010$ $00010101$ | `         JMP NEXT    `<!-- style="white-space: pre;"--> | Unbed. Sprung zum Anfang der Schleife                                   |
-| 00011111 | $0000$ XXXXXXXXXX | ` DONE:   HLT         `<!-- style="white-space: pre;"--> |                                                                         |
-
-Der entsprechende Speicherauszug dazu:
+Unser Rechner hat nur ein Register A. Alle Variablen und Konstanten liegen im Speicher und werden von dort geladen; einen Befehl mit einer Konstante im Befehlswort (Direktoperand) gibt es nicht. Das Programm belegt die 16 Speicherworte `0x010` bis `0x01F`, die Daten liegen ab `0x080`. Adressen schreiben wir hexadezimal, 12 Bit sind drei Hex-Ziffern.
 
 <!-- data-type="none" -->
-| Adresse  | Daten                           | Bemerkung                          |
-|----------|---------------------------------|------------------------------------|
-| 10000000 | 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 1 | D: Zu shiftender Wert              |
-| 10000001 | 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 | AR: Anzahl der Rechts-Shifts       |
-| 10000010 | 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 | “1“: Konstante “1“                 |
-| 10000011 | 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 | TMP: Temp. Anzahl der Links-Shifts |
-| 10000100 | 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 | “16“: Konstante “16“               |
+| Adresse | Speicherinhalt        | Programmzeilen                                         | Kommentar                                             |
+| ------- | --------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| `0x010` | `1001 0000 1000 0001` | `      LDA AR `<!-- style="white-space: pre;"-->      | A ← Anzahl der Rechtsshifts                           |
+| `0x011` | `1000 0000 0000 0000` | `      NOT    `<!-- style="white-space: pre;"-->      | Einerkomplement                                       |
+| `0x012` | `1011 0000 1000 0010` | `      ADD EINS`<!-- style="white-space: pre;"-->     | \+ 1 ergibt das Zweierkomplement: A = −AR             |
+| `0x013` | `1011 0000 1000 0100` | `      ADD K15`<!-- style="white-space: pre;"-->      | A = 15 − AR                                           |
+| `0x014` | `1010 0000 1000 0011` | `      STA TMP`<!-- style="white-space: pre;"-->      | Zähler TMP für die Linksrotationen                    |
+| `0x015` | `1001 0000 1000 0000` | `NEXT: LDA D  `<!-- style="white-space: pre;"-->      | Datum laden                                           |
+| `0x016` | `0101 0000 0000 0000` | `      RAL    `<!-- style="white-space: pre;"-->      | eine Stelle nach links rotieren                       |
+| `0x017` | `1010 0000 1000 0000` | `      STA D  `<!-- style="white-space: pre;"-->      | Datum zurückschreiben                                 |
+| `0x018` | `1001 0000 1000 0010` | `      LDA EINS`<!-- style="white-space: pre;"-->     | Konstante 1 laden ...                                 |
+| `0x019` | `1000 0000 0000 0000` | `      NOT    `<!-- style="white-space: pre;"-->      | ... komplementieren ...                               |
+| `0x01A` | `1011 0000 1000 0010` | `      ADD EINS`<!-- style="white-space: pre;"-->     | ... und 1 addieren: A = −1                            |
+| `0x01B` | `1011 0000 1000 0011` | `      ADD TMP`<!-- style="white-space: pre;"-->      | A = TMP − 1                                           |
+| `0x01C` | `1010 0000 1000 0011` | `      STA TMP`<!-- style="white-space: pre;"-->      | Zähler zurückschreiben (A bleibt erhalten)            |
+| `0x01D` | `0001 0000 0001 1111` | `      JMA DONE`<!-- style="white-space: pre;"-->     | Zähler negativ: fertig                                |
+| `0x01E` | `0010 0000 0001 0101` | `      JMP NEXT`<!-- style="white-space: pre;"-->     | sonst nächste Rotation                                |
+| `0x01F` | `0000 0000 0000 0000` | `DONE: HLT    `<!-- style="white-space: pre;"-->      | Halt; bei Befehlen ohne Operand sind die Adressbits 0 |
 
-Da wir als Befehl nur den zyklischen Linksshift (`RAL`) um 1 Stelle zur Vefügung haben, müssen wir den zyklischen Rechtsshift um eine beliebige Anzahl von Stellen durch ein Programm simulieren. Im Modellrechner kann in einem Befehl kein Direktoperand angegeben werden. Deshalb werden alle Konstanten und Variablen im Speicher ablegen.
+Der Speicherauszug dazu, für $D = 13$ und $AR = 5$:
 
-Und wie kommen wir dahin? In den seltensten Fällen wollen wir einen Rechner in der Assemblersprache programmieren. Deshalb nutzen wir Compiler, um ausgehend von einer Hochsprache (C, C++, ...) die für den Prozessor verständlichen Sprachkonstrukte zu generieren.
+<!-- data-type="none" -->
+| Adresse | Daten                 | Bemerkung                              |
+| ------- | --------------------- | -------------------------------------- |
+| `0x080` | `0000 0000 0000 1101` | D: das zu rotierende Wort              |
+| `0x081` | `0000 0000 0000 0101` | AR: Anzahl der Rechtsshifts            |
+| `0x082` | `0000 0000 0000 0001` | EINS: Konstante 1                      |
+| `0x083` | `0000 0000 0000 0000` | TMP: Zähler der restlichen Rotationen  |
+| `0x084` | `0000 0000 0000 1111` | K15: Konstante 15                      |
 
-> **Aufgabe: ** Setzen Sie folgendes Fragment eines C-Programmes in einem Assembler-Code für unseren Modellrechner um.
+Warum 15 und nicht 16? Die Schleife rotiert **zuerst** und zählt **dann** herunter. Sie bricht erst ab, wenn TMP negativ wird, also nach $TMP + 1 = 16 - AR$ Rotationen.
 
-```
-#include<stdlib.h>
+**Wie oft führt das Programm den Befehl `RAL` aus, wenn $AR = 3$ ist?**
 
-var = -10;
+[[13]]
+***************************************************************
 
-if (var < 0){
+TMP startet bei $15 - 3 = 12$. Die Schleife rotiert bei TMP = 12, 11, …, 0, das sind 13 Rotationen. Danach ist TMP = −1 und `JMA` springt zu `DONE`. 13 Rotationen nach links sind 3 nach rechts.
+
+***************************************************************
+
+> [!TIP] Ausprobieren
+>
+> Der [Simulator des Modellrechners](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=201000000000000000000000000000000000000000000000000000000000000090818000B082B084A08390805000A08090828000B082B083A083101F20150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000D000500010000000F&mem=7e) (Fabian Bär) ist mit diesem Programm geladen. An Adresse 0 steht `JMP 0x010`, der Simulator beginnt dort. Setzen Sie den Haken bei „autoclock“ und schieben Sie den Regler „Takte pro Bild“ nach rechts. Der Speicherausschnitt rechts zeigt die Adressen dezimal: `0x080` ist Zeile 128.
+>
+> In einer früheren Fassung dieser Folie stand als Konstante 16 statt 15. Laden Sie [diese Fassung](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=201000000000000000000000000000000000000000000000000000000000000090818000B082B084A08390805000A08090828000B082B083A083101F20150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000D0005000100000010&mem=7e) und vergleichen Sie das Ergebnis in Zeile 128.
+
+**Was steht nach dem Lauf mit der Konstante 16 an Adresse `0x080`?**
+
+[( )] `0110 1000 0000 0000`, dasselbe wie mit 15
+[(X)] `1101 0000 0000 0000`, D ist nur um 4 Stellen nach rechts rotiert
+[( )] `0000 0000 0000 1101`, D ist unverändert
+***************************************************************
+
+Mit 16 läuft die Schleife $17 - AR$-mal, eine Rotation zu viel. Das Ergebnis ist ein Rechtsshift um $AR - 1$ Stellen. Ein solcher Fehler um eins (*off by one*) entsteht leicht, wenn man nicht genau festlegt, ob eine Schleife vor oder nach dem Zählen prüft.
+
+***************************************************************
+
+### Vom C-Code zum Modellrechner
+
+In den seltensten Fällen programmieren wir einen Rechner in Assembler. Ein Compiler übersetzt eine Hochsprache wie C in die Befehle des Prozessors.
+
+> **Aufgabe:** Setzen Sie das folgende Fragment eines C-Programms in Assembler für unseren Modellrechner um. `var` liegt an Adresse `0x081`.
+
+```c
+int var = -10;
+
+if (var < 0) {
   var++;
-  digitalWrite(); // Ausgabe des Wertes von Register A auf dem Ausgabedisplay SWR Befehl
+  ausgeben(var);   // Ausgabe auf der Lampenreihe: Befehl OUT
 }
-else
-{
-  stop();         // Ausführen des HLT Befehls
-}
+stop();            // Befehl HLT
 ```
 
 {{1}}
-<!-- data-type="none" -->
-| Adresse  | Speicherinhalt    |                      Programmzeilen                      | Kommentar                                                       |
-|----------|-------------------|:--------------------------------------------------------:|-----------------------------------------------------------------|
-| 00010000 | $1001$ $10000001$ | `         LDA 10000001`<!-- style="white-space: pre;"--> | Lade den Wert von var aus dem Speicher $10000001$ in Register A |
-| 00010001 | $0001$ $10000010$ | `Loop     JMA 00010011`<!-- style="white-space: pre;"--> | Wenn ein negativer Wert vorliegt, springe zu AddrIf             |
-| 00010010 | $0000$ $ -------$ | `         HLT         `<!-- style="white-space: pre;"--> | Stoppe die Abarbeitung                                          |
-| 00010011 | $1011$ $10000010$ | `AddrIf   ADD 10000010`<!-- style="white-space: pre;"--> | Inkrementiere A                                                 |
-| 00010100 | $0100$ $ -------$ | `         SWR         `<!-- style="white-space: pre;"--> | Zeige A auf dem LED Streifen an                                 |
-| 00011100 | $1010$ $10000011$ | `         STA 10000001`<!-- style="white-space: pre;"--> | Speichere A                                                     |
-| 00011100 | $0010$ $00010001$ | `         JMP 00010001`<!-- style="white-space: pre;"--> | Springe zu Loop  A                                                     |
+<section>
 
-{{1}}
 <!-- data-type="none" -->
-| Adresse  | Speicherinhalt | Bedeutung     |
-|----------|----------------|---------------|
-| 00010000 | $100110000001$ |               |
-| 00010001 | $000110000010$ |               |
-| 00010010 | $000000000000$ |               |
-| 00010011 | $101110000010$ |               |
-| 00010100 | $010000000000$ |               |
-| 00011100 | $101010000011$ |               |
-| 00011100 | $001000010001$ |               |
-| ...      |                |               |
-| 10000001 | $111111110110$ | int var = -10 |
-| 10000010 | $000000000001$ | Konstante 1   |
+| Adresse | Speicherinhalt        | Programmzeilen                                       | Kommentar                                      |
+| ------- | --------------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| `0x010` | `1001 0000 1000 0001` | `      LDA VAR `<!-- style="white-space: pre;"-->   | A ← var                                        |
+| `0x011` | `0001 0000 0001 0011` | `      JMA IF  `<!-- style="white-space: pre;"-->   | var < 0: zum Then-Zweig springen               |
+| `0x012` | `0000 0000 0000 0000` | `      HLT     `<!-- style="white-space: pre;"-->   | sonst anhalten                                 |
+| `0x013` | `1011 0000 1000 0010` | `IF:   ADD EINS`<!-- style="white-space: pre;"-->   | A = var + 1                                    |
+| `0x014` | `1010 0000 1000 0001` | `      STA VAR `<!-- style="white-space: pre;"-->   | var++ zurückschreiben                          |
+| `0x015` | `0111 0000 0000 0000` | `      OUT     `<!-- style="white-space: pre;"-->   | A auf der Lampenreihe ausgeben                 |
+| `0x016` | `0000 0000 0000 0000` | `      HLT     `<!-- style="white-space: pre;"-->   | anhalten                                       |
+| …       |                       |                                                      |                                                |
+| `0x081` | `1111 1111 1111 0110` | `VAR:  -10     `<!-- style="white-space: pre;"-->   | var = −10 im 16-Bit-Zweierkomplement           |
+| `0x082` | `0000 0000 0000 0001` | `EINS: 1       `<!-- style="white-space: pre;"-->   | Konstante 1                                    |
 
+Das `if` wird zu einem bedingten Sprung **über** den Else-Zweig. Der Rechner kennt nur „springe, wenn negativ“, deshalb steht der Then-Zweig hinter dem Sprungziel. Im [Simulator](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=2010000000000000000000000000000000000000000000000000000000000000908110130000B082A081700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFF60001&mem=7e) zeigt das Ausgaberegister nach dem Lauf `1111 1111 1111 0111`, also −9.
+
+</section>
 
 {{2}}
-> **Achtung!** Unser Modellrechner hat bestenfalls didaktische Qualitäten. Vergleiche den Befehlssatz eines realen Systems ([ATmega Handbuch](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) oder [Intel Instruction Set](https://en.wikipedia.org/wiki/X86_instruction_listings))
+<section>
 
-{{2}}
-> Entsprechend ändert sich auch das Ergebnis des Compiliervorganges in Abhängigkeit von der verwendeten Architektur! (vgl [godbolt.org](https://godbolt.org/) )
+> [!NOTE]
+> Unser Modellrechner ist ein Lehrmodell. Vergleichen Sie den Befehlssatz eines realen Systems: [Datenblatt ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf), Kapitel „Instruction Set Summary“, oder die [x86-Befehlsliste](https://en.wikipedia.org/wiki/X86_instruction_listings). Was ein Compiler aus demselben C-Code macht, hängt von der Architektur ab; ausprobieren können Sie das auf [godbolt.org](https://godbolt.org/). Den ATmega328P sehen wir uns am Ende der Vorlesung an.
 
-## Elemente des Modelle-Rechners
+</section>
 
-Die Elemente des Rechners lassen sich, wie bereits in der vergangen Vorlesung dargestellt, in 4 Kategorien einteilen - Speicher, Rechenwerk, Steuerwerk und Ein-Ausgabe.
+## Elemente des Modellrechners
 
-Um Ihr Verständnis zu fördern, hat ein Kommilitone - Fabian Bär - von Ihnen eine kleine Simulation vorbereitet, die das Zusammenspiel der Komponenten illustriert. Diese ist unter
+Die Elemente des Rechners lassen sich wie in VL 10 in vier Gruppen einteilen: Speicher, Rechenwerk, Steuerwerk und Ein-/Ausgabe.
 
-[Simulation](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/)
-
-zu finden.
+Fabian Bär hat als Student eine Sammlung von [Simulationen](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/) gebaut, die das Zusammenspiel der Komponenten zeigt: Speicher, Rechenwerk, den Rechner zum Takten von Hand und mit Mikroprogramm sowie einen [Assembler](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/index.html), der Programme in der Schreibweise von oben übersetzt und direkt im Rechner öffnet.
 
 ### Speicherbezogene Komponente
 
@@ -339,62 +369,72 @@ zu finden.
 
 In einem Speicherzyklus muss der Prozessor zunächst eine Adresse liefern, die während des gesamten Speicherzyklus anliegen muss. Für einen Schreibzyklus betrifft dies auch das entsprechend abzulegende Datum. Bei einem Lesezyklus steht das gewünschte Wort erst mit einer gewissen Verzögerung an der Schnittstelle zur Verfügung. Da der Speicher sowohl zum Schreiben als auch zum Auslesen eines Wortes länger braucht als die Zeit, in der der Prozessor eine elementare Operation ausführen kann, sind zwei Pufferregister vorgesehen:
 
-1. Das Speicher-Adress-Register (MAR : Memory Address Register), in das die Adresse zu Beginn des Speicherzyklus geschrieben wird. In unserem Fall ist das MAR 12 Bit breit.
-
-2. Das Speicher-Puffer-Register (MBR : Memory Buffer Register). Bei einer Schreiboperation legt der Prozessor ein Datenwort hier ab, so dass es durch den (langsamen) Schreibvorgang im Speicher unter der Adresse abgespeichert wird, die im MAR spezifiziert ist. Beim Lesen stößt der Prozessor den Lesevorgang an und kann später das adressierte Wort aus dem MBR auslesen. Die Adresse ist bei uns 12 Bit breit. Wir können also $2^12$ Adressen ansprechen, die jeweils 16 Bit Daten repräsentieren.
+1. Das **Speicher-Adress-Register** (MAR, Memory Address Register) nimmt die Adresse zu Beginn des Speicherzyklus auf. Es ist 12 Bit breit, wir können also $2^{12}$ Adressen ansprechen.
+2. Das **Speicher-Puffer-Register** (MBR, Memory Buffer Register) ist 16 Bit breit. Beim Schreiben legt der Prozessor das Datenwort hier ab, der (langsame) Speicher übernimmt es unter der Adresse im MAR. Beim Lesen stößt der Prozessor den Lesevorgang an und holt das Wort später aus dem MBR.
 
 Durch MBR und MAR sind Prozessor und Speicher bezüglich ihrer Zykluszeiten weitgehend entkoppelt.
 
-[Link auf den Simulator](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/memory/index.html)
+**Warum liest der Prozessor ein Speicherwort nicht direkt in das Register A, sondern über das MBR?**
+
+[( )] Weil A nur 12 Bit breit ist.
+[(X)] Weil der Speicher langsamer ist als ein Prozessortakt: Adresse und Datum müssen über mehrere Takte stabil anliegen, ohne A zu blockieren.
+[( )] Weil der Speicher nur Befehle, aber keine Daten liefern kann.
+***************************************************************
+
+MAR und MBR puffern Adresse und Datum für die Dauer des Speicherzyklus. Inzwischen kann der Prozessor andere Schritte ausführen, etwa den Programmzähler erhöhen. A ist 16 Bit breit wie das MBR.
+
+***************************************************************
+
+[Simulator des Speichers mit MAR und MBR](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/memory/index.html)
 
 ### Datenpfadbezogene Komponente
 
-Der Datenpfad besteht aus der ALU, dem allgemeinen Register A (Akkumulator), einem Hilfsregister Z und dem Eingang-Ausgang-Schalterregister SWR. Die zweistelligen arithmetischen und logischen Befehle haben alle die Form:
+Der Datenpfad besteht aus der ALU, dem allgemeinen Register A (Akkumulator) und dem Hilfsregister Z. Dazu kommen das Schalterregister SWR als Eingabe und das Ausgaberegister OUT, z. B. eine Lampenreihe. Die zweistelligen arithmetischen und logischen Befehle haben alle die Form
 
-< OPCODE, addr >
+`OPCODE addr`
 
-Sie setzen voraus, daß der eine Operand in A steht, der zweite Operand muss aus dem Speicher von Adresse `addr` gelesen wird. Dabei gehen wir davon aus, dass der Operand im MBR zur Verfügung steht. Da die ALU rein kombinatorisch aufgebaut werden soll, müssen beide Operanden während der Verarbeitungszeit an den Eingängen anliegen. Das Ergebnis der Operation wird in A verfügbar gemacht. Damit das Ergebnis der Operation nicht einen der Operanden in A überschreibt, ist das Hilfsregister Z vorgesehen. Während der Befehlsausführung wird der Operand aus A nach Z transferiert, damit das Ergebnis in A gespeichert werden kann.
+Der eine Operand steht in A, der zweite wird aus dem Speicher von Adresse `addr` gelesen und liegt dann im MBR. Die ALU ist ein Schaltnetz (VL 10): Beide Operanden müssen während der ganzen Rechenzeit an ihren Eingängen anliegen. Das Ergebnis soll aber wieder in A landen. Würde es direkt nach A geschrieben, änderte sich der Operand am Eingang der ALU, während sie noch rechnet. Deshalb wird A vor der Operation in das Hilfsregister Z kopiert; die ALU rechnet mit Z und MBR und schreibt nach A.
+
+Das Hilfsregister Z ist nicht mit dem Auswahlbit $Z$ der ALU aus VL 10 zu verwechseln.
 
 ```text @plantUML.png
 @startditaa
------+  +---------------------------------+
-     |  |  Datenpfadbezogene Komponenten  |
-     |  |  c88F                           |
-     |  | +-----------------------------+ |
-     |  | |        Z-Register           | |
-     |  | +-----------------------------+ |
-     |  | |                             | |
-     |  | |             ALU             | |
-     |  | |                             | |
---+  |  | +-----------+-----------------+ |
-  |  |  |             |     ^             |
-  |  |  |             v     |             |
---+  |  | +-----------------+-----------+ |
------+  | |              A              | |
-        | +-----------------------------+ |
------+  |             |     ^             |
-     |  |             V     |             |
-     |  | +-----------------+-----------+ |
-     |  | |              SWR            | |
-     |  | +-----------------------------+ |
-     |  +---------------------------------+
-     |
-
------+
++---------------------------------+
+|  Datenpfadbezogene Komponenten  |
+|  c88F                           |
+| +-----------------------------+ |
+| |        Z-Register           | |
+| +-----------------------------+ |
+| |                             | |
+| |             ALU             | |
+| |                             | |
+| +-----------+-----------------+ |
+|             |     ^             |
+|             v     |             |
+| +-----------------+-----------+ |
+| |              A              | |
+| +-----+---------------+-------+ |
+|       ^               |         |
+|       |               v         |
+| +-----+------+  +-----+------+  |
+| | SWR        |  | OUT        |  |
+| | Schalter   |  | Lampen     |  |
+| +------------+  +------------+  |
++---------------------------------+
 @endditaa
 ```
 
-[Link auf den Simulator](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/rechenwerk/index.html)
+[Simulator des Rechenwerks](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/rechenwerk/index.html)
 
 ### Steuerwerk
 
-Die Kontrolleinheit besteht aus:
+Die Kontrolleinheit besteht aus
 
-1. dem Programmzähler,
-2. dem Befehls- oder Instruktionsregister,
-3. dem RUN/HLT Flip-Flop,
-4. dem State-Flip-Flop,
-5. dem Automaten, der die der sequentiellen Kontrolle realisiert.
+1. dem Programmzähler (PC, Program Counter, 12 Bit),
+2. dem Befehls- oder Instruktionsregister (IR, 16 Bit),
+3. dem Run-Flip-Flop (RF): Es entscheidet, ob der Rechner läuft (R) oder angehalten ist (H),
+4. dem State-Flip-Flop (SF): Es merkt sich, ob gerade ein Befehl geholt (F, Fetch) oder ausgeführt (E, Execute) wird,
+5. dem Automaten, der die sequentielle Kontrolle realisiert (Control Unit).
 
 ```text @plantUML.png
 @startditaa
@@ -422,9 +462,10 @@ Die Kontrolleinheit besteht aus:
 @endditaa
 ```
 
-Der Prozessor liest eine neue Instruktution aus dem MBR in das Instruction Register. Die Control Unit interpretiert den Operationscode und startet die Ausführung, währenddessen wird der Programmzähler bereits auf die Adresse der Instruktion gesetzt, die als nächste ausgeführt werden soll. Über den Programmzähler wird also die Sequenzierung der Instruktionen bei der Abarbeitung eines Programms gesteuert. Das State FF  übernimmt die unterschiedliche Abarbeitung von Befehlen, die in einem Zyklus und zwei Zyklen umgesetzt werden können (HLT vs ADD).
+Der Prozessor lädt einen neuen Befehl aus dem MBR in das Instruktionsregister. Die Control Unit interpretiert den Opcode und startet die Ausführung. Währenddessen zeigt der Programmzähler schon auf den nächsten Befehl. Über den Programmzähler wird also die Reihenfolge der Befehle gesteuert. Das State-Flip-Flop unterscheidet Befehle, die in einer Phase fertig sind (z. B. `HLT`, `JMP`), von solchen, die eine zweite Phase brauchen (z. B. `ADD`).
 
-> **Merke:** Das Steuerwerk implementiert einen Automaten für die Instruktionsabarbeitung des Prozessors.
+> [!IMPORTANT] Merke
+> Das Steuerwerk ist ein Automat (VL 07). Sein Zustand besteht aus Taktschritt, State-Flip-Flop und Run-Flip-Flop, seine Eingaben sind Opcode und Statusbits, seine Ausgaben die Steuersignale für Register, ALU und Speicher.
 
 ### Und jetzt alles zusammen
 
@@ -444,14 +485,14 @@ Der Prozessor liest eine neue Instruktution aus dem MBR in das Instruction Regis
 | |                      | |                       |  |  |             v     |             |
 | +----------------------+ +-----------------------+  |  | +-----------------+-----------+ |
 +-----------------------------------------------------+  | |              A              | |
-                                                         | +-----------------------------+ |
-+-----------------------------------------------------+  |             |     ^             |
-| 11                             0                    |  |             V     |             |
-| +-------------------------------+                   |  | +-----------------+-----------+ |
-| | Program Counter               |                   |  | |              SWR            | |
-| +-------------------------------+                   |  | +-----------------------------+ |
-|                                                     |  +---------------------------------+
-| 15         12 11                             0      |
+                                                         | +-----+---------------+-------+ |
++-----------------------------------------------------+  |       ^               |         |
+| 11                             0                    |  |       |               v         |
+| +-------------------------------+                   |  | +-----+------+  +-----+------+  |
+| | Program Counter               |                   |  | | SWR        |  | OUT        |  |
+| +-------------------------------+                   |  | | Schalter   |  | Lampen     |  |
+|                                                     |  | +------------+  +------------+  |
+| 15         12 11                             0      |  +---------------------------------+
 | +------------+-------------------------------+      |
 | | OPCODE     | Operand                       |      |
 | +------------+-------------------------------+      |
@@ -469,120 +510,199 @@ Der Prozessor liest eine neue Instruktution aus dem MBR in das Instruction Regis
 @endditaa
 ```
 
-1. Der Akkumulator (`Register A`). In dem Modellrechner ist der Akkumulator das einzige allgemeine Register. Alle arithmetischen und logischen Befehle arbeiten auf diesem Register.
-2. Das Schalterregister (`Switch Register: SWR`) besteht aus 16 Schaltern, die z.B. an der Frontplatte eines Rechners angebracht sind. Sie können manuell gesetzt und vom Rechner abgefragt werden.
-3. Der Programmzähler (`Programm Counter`) wird beim Unterprogrammsprung(JSR, Jump Subroutine) in den Akkumulator geladen, durch den Befehl RTS (Return from Subroutine) wird der Inhalt des Akkumulators in den Programmzähler geladen.
-4. Das `Halt-Flip-Flop` wird durch den Befehl HLT gesetzt. Es kann nur manuell zurückgesetzt werden.
+1. Der **Akkumulator** (Register A) ist das einzige allgemeine Register. Alle arithmetischen und logischen Befehle arbeiten auf ihm.
+2. Das **Schalterregister** (SWR, Switch Register) besteht aus 16 Schaltern an der Frontplatte. Sie werden von Hand gesetzt, `SWR` liest sie nach A. Ausgegeben wird mit `OUT` über das Ausgaberegister.
+3. Der **Programmzähler** wird beim Unterprogrammsprung `JSR` nach A kopiert. Einen Rücksprungbefehl gibt es nicht: Das Unterprogramm muss die Adresse aus A sichern und am Ende selbst zurückspringen. Wie das ohne Stack geht, ist eine Knobelaufgabe in den Hausaufgaben; der ATmega328P löst es mit `call`, `ret` und einem Stack (VL 14).
+4. Das **Run-Flip-Flop** wird durch den Befehl `HLT` auf H (Halt) gesetzt. Zurück auf R (Run) setzt es nur ein Knopf an der Frontplatte.
 
-[Link auf den Simulator](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computermanuell/index.html)
+[Simulator des Modellrechners zum Takten von Hand](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computermanuell/index.html)
 
 ## Beschreibung der prozessorinternen Vorgänge
 
-| Schritt                        | Bedeutung                                                                                   |
-|--------------------------------|---------------------------------------------------------------------------------------------|
-| 1. Befehl holen                | Befehl entsprechend der Adressvorgabe aus dem MAR aus dem Speicher lesen und in MBR ablegen |
-| 2. Befehl dekodieren           | aktuellen Befehl aus MBR nach IR verschieben und dekodieren                                 |
-| 3. ggf Operanden bereitstellen | Daten entsprechend dem weiterbewegten PC (MAR) lesen und im MBR ablegen                     |
-| 4. Befehl ausführen            | Kontrolleinheit definiert die entsprechenden Steuerleitungen                                |
-| 5. ggf Ergebnis speichern      | Sichere den Inhalt von A ins MBR, Manipuliere den Inhalt des MBR                            |
+Jeder Befehl durchläuft dieselben Schritte. Welche davon nötig sind, hängt vom Befehl ab:
+
+| Schritt                          | Bedeutung                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1. Befehl holen                  | Das Wort an der Adresse im MAR (vorher aus dem PC geladen) aus dem Speicher ins MBR lesen, PC um 1 erhöhen     |
+| 2. Befehl dekodieren             | Befehl aus dem MBR ins IR übernehmen, Opcode dekodieren                                                        |
+| 3. ggf. Operanden bereitstellen  | Adressfeld des Befehls ins MAR laden ($MAR \leftarrow IR_{11-0}$), Operand aus dem Speicher ins MBR lesen      |
+| 4. Befehl ausführen              | Das Steuerwerk setzt die Steuerleitungen, z. B. für die ALU                                                    |
+| 5. ggf. Ergebnis speichern       | Bei `STA`: A ins MBR kopieren und an die Adresse im MAR schreiben                                              |
+
+Den Operanden findet das Steuerwerk also über das Adressfeld im Befehlswort, nicht wie in VL 10 im folgenden Speicherwort.
 
 ```text @plantUML.png
-@startuml
-digraph finite_state_machine {
+@startdot
+digraph befehlszyklus {
+    rankdir=LR;
     node [shape = point ]; qi
-    node[shape=Mrecord]
-    A[label="{1. Befehlsholphase}"];
-    B[label="{2. Befehlsdekodierung}"];
-    C[label="{3. Operandenholphase}",style=filled,color=".7 .3 1.0"];
-    D[label="{4. Ausführungsphase}",style=filled,color=".7 .3 1.0"];
-    E[label="{5. Speichern}",style=filled,color=".7 .3 1.0"];
-    F[label="{Fetch}"];
-    G[label="{Execute}",style=filled,color=".7 .3 1.0"];
+    node [shape = Mrecord]
+    A [label="{1. Befehl holen}"];
+    B [label="{2. Befehl dekodieren}"];
+    C [label="{3. Operanden holen}",style=filled,color=".7 .3 1.0"];
+    D [label="{4. Ausführen}",style=filled,color=".7 .3 1.0"];
+    E [label="{5. Speichern}",style=filled,color=".7 .3 1.0"];
 
     qi -> A;
-    A  -> B  [ label = "" ];
-    B  -> C  [ label = "Zusätzlicher Operand \n notwendig" ];
-    B  -> D  [ label = "kein Operand \n erforderlich" ];
-    C  -> D  [ label = "" ];
-    D  -> E  [ label = "" ];
-    D  -> A  [ label = "keine Speicherung" ];
-    E  -> A  [ label = "" ];
+    A  -> B;
+    B  -> A  [ label = "HLT, NOP, Sprünge,\nSWR, OUT" ];
+    B  -> C  [ label = "Operand\nnötig" ];
+    B  -> D  [ label = "RAL, NOT" ];
+    C  -> D;
+    D  -> E  [ label = "STA" ];
+    D  -> A;
+    E  -> A;
 }
-@enduml
+@enddot
 ```
-@plantUML
+
+Weiß hinterlegt ist die Holphase (Fetch), farbig die Ausführungsphase (Execute).
+
+**Welche Befehle brauchen nach dem Holen eine zweite Phase (Execute)?**
+
+[[ ]] `JMP addr`
+[[X]] `ADD addr`
+[[X]] `LDA addr`
+[[ ]] `HLT`
+[[X]] `RAL`
+[[ ]] `SWR`
+***************************************************************
+
+`ADD` und `LDA` müssen einen Operanden aus dem Speicher holen; dafür braucht es einen zweiten Speicherzyklus. `RAL` braucht die ALU und den Umweg über Z. `JMP`, `HLT` und `SWR` sind dagegen nach der Holphase fertig: Sie kopieren nur Register oder setzen ein Flip-Flop.
+
+***************************************************************
 
 ### Register-Transfer-Sprache
 
-Zur Bearbeitung einer Instruktion, z.b. einem "ADD addr", braucht der Prozessor mehrere Schritte. Wie lässt sich aber der Daten- und Kontrollfluss zwischen den einzelnen Komponenten abbilden?
+Zur Bearbeitung eines Befehls wie `ADD addr` braucht der Prozessor mehrere Schritte. Wie lässt sich der Daten- und Kontrollfluss zwischen den Komponenten Takt für Takt aufschreiben?
 
-Eine Möglichkeit der Darstellung ist die Beschreibung des der Struktur des Prozessors und die Beschreibung von dessen Verhalten auf der Register-Transfer Ebene:
+Man beschreibt den Prozessor auf der Register-Transfer-Ebene in zwei Teilen:
 
-1.  Strukturbeschreibung - umfasst z.B. die vorhandenen Register, die arithmetisch/logischen Einheiten und die dazugehörige Verbindungsstruktur
-2.  Verhaltensbeschreibung - beschreibt das Zusammenspiel der Komponenten bei der Erfüllung einer bestimmten Aufgabe. Die Zustandsdiagramme, die wir zur Beschreibung von Automaten eingeführt haben, sind eine Form der Verhaltensbeschreibung.
+1. Die **Strukturbeschreibung** umfasst die vorhandenen Register, die arithmetisch/logischen Einheiten und ihre Verbindungen, also die Bilder oben.
+2. Die **Verhaltensbeschreibung** gibt an, welche Daten in welchem Takt zwischen den Komponenten fließen. Die Zustandsdiagramme der Automaten aus VL 07 sind eine Form davon.
 
-Die hier verwendete Register-Transfer Sprache wurde von T.C. Bartee, I.L. Lebow, I.S. Reed: _Theory and Design of Digital Machines_ beschrieben
+Die hier verwendete Register-Transfer-Sprache (RTL, Register Transfer Language) geht auf T. C. Bartee, I. L. Lebow und I. S. Reed zurück: _Theory and Design of Digital Machines_, McGraw-Hill, 1962.
 
 **Grundelemente von RTL**
 
-| Element     | Darstellung  | Bedeutung                                                                                                                                          |
-|-------------|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Register    | $R_n$        | bezeichnet die Bitstellen $n,n-1,. . . , 0$ des Registers $R$, eine Slicing wird über die Indizes beschrieben $R_{5-11}$                           |
-| Transfer    | $\leftarrow$ | $A \leftarrow B$ bezeichnet den Transfer des Inhalts von Register B nach A                                                                         |
-| Speicher    | $M[addr]$    | bezeichnet den Inhalt der Speicherzelle mit der Adresse "addr"                                                                                     |
-| Bedingungen | $B:$         | bezeichnet den Inhalt der Speicherzelle mit d z.B. $R = 0: A \leftarrow B,$ oder  $CP7 \cdot RAL: A \leftarrow Z                                 $ |
+| Element     | Darstellung        | Bedeutung                                                                                                                  |
+| ----------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Register    | $R$, $R_{11-0}$    | der Inhalt des Registers $R$; ein Index wählt Bitstellen aus, von der höchsten zur niedrigsten: $R_{11-0}$ sind die Bits 11 bis 0 |
+| Transfer    | $A \leftarrow B$   | der Inhalt von B wird nach A kopiert; B bleibt unverändert                                                                 |
+| Speicher    | $M[addr]$          | der Inhalt der Speicherzelle mit der Adresse $addr$                                                                        |
+| Bedingung   | $B: \ldots$        | der Transfer hinter dem Doppelpunkt wird nur ausgeführt, wenn die Bedingung $B$ gilt                                        |
+| Verknüpfung | $B_1 \cdot B_2$    | in Bedingungen: beide Bedingungen müssen gelten (UND), z. B. Taktschritt **und** Befehl                                    |
+| mehrere Transfers | $A \leftarrow B, C \leftarrow D$ | durch Komma getrennt: beide im selben Takt                                                              |
+
+> [!IMPORTANT] Merke: Alle Transfers eines Takts geschehen gleichzeitig
+> Alle Register übernehmen ihre neuen Werte mit **derselben** Taktflanke (flankengesteuerte Flip-Flops, VL 06). Jede rechte Seite liest deshalb den Wert **vor** dem Takt. $A \leftarrow B, B \leftarrow A$ vertauscht A und B. Und $PC \leftarrow IR_{11-0}, MAR \leftarrow PC$ schreibt den **alten** PC ins MAR, nicht das Sprungziel.
 
 **Beispiele**
 
-| Kategorie             | Beispiel                                                     | Bedeutung                                                                                                                                             |
-|-----------------------|--------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Zwingende Operationen | $a_{3-0}\leftarrow b_{7-4}$                                  | Inhalt der Bits 4-7 werden aus Register b auf die Stellen 0-3 des Registers a übertragen.                                                             |
-|                       | $a\leftarrow SUM (a, b)$                                     |                                                                                                                                                       |
-|                       | $a\leftarrow SUM (a, 1)$                                     |                                                                                                                                                       |
-|                       | $a\leftarrow M[576]$                                         | Das Speicherwort an der Adresse 576 wird in Register a transferiert.                                                                                  |
-| Bedingte Operationen  | $R=0: a\leftarrow b$                                         | Wenn die Bedingung R gleich Null gilt, wird der Inhalt des Registers b nach a übertragen.                                                             |
-|                       | $C_n\cdot CLR:  a\leftarrow 0, b\leftarrow 0, c\leftarrow 0$ | Wenn der Takt $C_n$ anliegt, un dder Befehl "HLT" wird der Run-Flip-Flop auf 0 gesetzt.                                                               |
-|                       | $C_n\cdot JMP:  PC\leftarrow IR_{11-0}$                      | Wenn der Takt $C_n$ anliegt, und der Befehl "JMP" ausgeführt wird, erfolgt der Transfer des Inhaltes des Instruktionsregisters an den Programmzähler. |
+| Kategorie              | Beispiel                                          | Bedeutung                                                                                                         |
+| ---------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| unbedingte Operationen | $a_{3-0} \leftarrow b_{7-4}$                      | Die Bits 7 bis 4 von Register b werden auf die Bits 3 bis 0 von Register a übertragen.                            |
+|                        | $a \leftarrow Sum(a, b)$                          | a wird durch die Summe von a und b ersetzt.                                                                        |
+|                        | $a \leftarrow Sum(a, 1)$                          | a wird um 1 erhöht; kurz auch $a \leftarrow a + 1$.                                                                |
+|                        | $a \leftarrow M[576]$                             | Das Speicherwort an der Adresse 576 wird nach a übertragen.                                                       |
+| bedingte Operationen   | $R = 0: a \leftarrow b$                           | Nur wenn R gleich null ist, wird b nach a übertragen.                                                             |
+|                        | $C_7 \cdot HLT: RF \leftarrow H$                  | Im Taktschritt 7 **und** wenn der Befehl `HLT` ist, wird das Run-Flip-Flop auf H (Halt) gesetzt.                   |
+|                        | $C_7 \cdot JMP: PC \leftarrow IR_{11-0}$          | Im Taktschritt 7 bei `JMP` wird das Adressfeld des Befehlsregisters in den Programmzähler übertragen.              |
 
 ### Abläufe der Befehlsabarbeitung
-<!--
-colspan: <!--colspan="@0" style="text-align: center; vertical-align: middle;"-->
--->
 
+Jeder Befehl beginnt mit einer **Holphase** (F, Fetch) aus den acht Taktschritten CP1 bis CP8. Die ersten vier sind für alle Befehle gleich: Speicher lesen, warten, PC erhöhen, Befehl ins IR. In CP5 und CP6 arbeitet der Dekodierer.
 
-Einige Befehle, insbesondere die, welche keinen zweiten Operanden oder ALU-Aktivitäten benötigen, können vollständig in der IF-Phase abgearbeitet werden. Dies gilt für $HLT$, $NOP$, $CSA$, und die Sprungbefehle $JMP$, $JMA$ und $SRJ.$  Bei diesen Befehlen wird im letzten Prozessorzyklus (CP8) eine neue Adresse in das $MAR$ geladen, und dadurch der neue Speicherzyklus vorbereitet.
+Einige Befehle brauchen weder einen zweiten Operanden noch die ALU. Sie sind am Ende der Holphase fertig: `HLT`, `NOP`, `SWR`, `INP`, `OUT` und die Sprünge `JMP`, `JMA` und `JSR`. In ihrem letzten Taktschritt CP8 wird die Adresse des nächsten Befehls ins MAR geladen und so der nächste Speicherzyklus vorbereitet. Bei `HLT`, `NOP`, `SWR`, `INP` und `OUT` ist das der schon erhöhte PC, bei einem Sprung das Sprungziel aus $IR_{11-0}$.
 
-Während bei $HLT$, $NOP$ und $CSA$ der Programmzähler einfach inkrementiert wird, muss bei den Sprungbefehlen die Zieladresse des Sprungs, die im  Operandenfeld der Instruktion ($IR_{11-0}$) steht, aus dem $IR$ in das $MAR$ geladen werden.
+Alle anderen Befehle setzen in CP8 das State-Flip-Flop auf E (Execute). Braucht der Befehl einen Operanden aus dem Speicher, wird außerdem das Adressfeld $IR_{11-0}$ ins MAR geladen. In der **Ausführungsphase** (E, Execute, blau) folgen wieder acht Taktschritte mit den Rechen-, Lade- und Speicherbefehlen. Am Ende stellt CP8 das State-Flip-Flop zurück auf F und lädt den PC ins MAR.
 
-Bei den Befehlen, zu deren Ausführung die EX-Phase benötigt wird, wird in CP8 das SF in den Zustand E (Execute) gesetzt. Wird ein zweiter Operand benötigt, wird das Operandenfeld der Instruktion, das die Adresse enthält, in das MAR geladen, um den neuen Speicherzyklus zu initiieren
+Holphase, für alle Befehle gleich:
 
-In der EX-Phase werden die arithmetisch/logischen Operationen, sowie Speicherbefehle LOAD/STORE und Ein/Ausgabebefehle ausgeführt.
+| Taktschritt | Transfer                     |
+| ----------- | ---------------------------- |
+| CP1         | $MBR \leftarrow M[MAR]$            |
+| CP2         | (der Speicher liest)         |
+| CP3         | $PC \leftarrow PC + 1$             |
+| CP4         | $IR \leftarrow MBR$                |
+| CP5, CP6    | (der Dekodierer arbeitet)    |
 
-<!--data-type="None"-->
-| OPCode | 0000  | 0001  | 0010  | 0011  | 0100  | 0101  | 0110  | 0111  | 1000  | 1001  | 1010  | 1011  | 1100  | 1101  | 1110  | 1111  |
-|--------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-|        | `HLT` | `JMA` | `JMP` | `JSR` | `SWR` | `RAL` | `INP` | `OUT` | `NOT` | `LDA` | `STA` | `ADD` | `XOR` | `AND` | `IOR` | `NOP` |
-| CP1    | @colspan(16) $MBR \leftarrow M[MAR]$ |
-| CP2    |                |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| CP3    | @colspan(16) $PC \leftarrow PC + 1$     |
-| CP4    | @colspan(16) $IR \leftarrow MBR $              |
-| CP5    |                |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| CP6    |                |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| CP7    | $RF \leftarrow H$ | $A_{15}=1:PC\leftarrow IR_{11-0}$ | $PC\leftarrow IR_{11-0}$ | $A_{11-0} \leftarrow  PC$ | $A \leftarrow SWR$ | $Z \leftarrow A$ |  |  | $Z \leftarrow A$ |  |  | $Z \leftarrow A$ | $Z \leftarrow A$ | $Z \leftarrow A$ | $Z \leftarrow A$ |
-| CP8    | $MAR \leftarrow PC$ | $MAR \leftarrow PC$ | $MAR \leftarrow PC$ | $PC\leftarrow IR_{11-0}, MAR \leftarrow PC $ | $MAR \leftarrow PC$ | $SF\leftarrow E$ |  |  | $SF\leftarrow E$ | @colspan(6) $SF\leftarrow E, MAR \leftarrow IR_{11-0}$ | $MAR \leftarrow PC$ |
-| <!-- style="background-color: #898AE3;" --> $CP1$    | | | | | | | | | | $MBR\leftarrow M[MAR]$| | @colspan(4) $MBR\leftarrow M[MAR]$| |
-| <!-- style="background-color: #898AE3;" --> $CP2$    | |    |     |     |     | $A\leftarrow Z^*$ |    |     | $A\leftarrow \overline{Z}$ |     |     |     |     |     |  | |
-| <!-- style="background-color: #898AE3;" --> $CP3$     |                |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| <!-- style="background-color: #898AE3;" --> $CP4$     |                |       |       |       |       |       |       |       |       |       |       |       |       |       |       |       |
-| <!-- style="background-color: #898AE3;" --> $CP5$     |   |  |  |  |  |  |  |  |  | $A\leftarrow MBR$ | $MBR \leftarrow A$ |  |  |  |  | |
-| <!-- style="background-color: #898AE3;" --> $CP6$     |   |  |  |  |  |  |  |  |  |  | $M[MAR] \leftarrow MBR$ |  |  |  |  |  |
-| <!-- style="background-color: #898AE3;" --> $CP7$     | | | | | | | | | | | | $A \leftarrow Sum(MBR, Z)$| $A \leftarrow MBR \oplus Z$| $A \leftarrow MBR \cdot Z$| $A \leftarrow MBR + Z$| |
-| <!-- style="background-color: #898AE3;" --> $CP8$     |  |  |  |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |  |  | @colspan(7) $ MAR \leftarrow PC, SF \leftarrow F$ |  |
+Ab CP7 hängt alles vom Befehl ab. Die blau markierten Spalten gehören zur Ausführungsphase; in E: CP3 und E: CP4 passiert bei keinem Befehl etwas, sie fehlen deshalb.
 
+<!-- data-type="none" -->
+| Befehl | F: CP7 | F: CP8 | <!-- style="background-color: #898AE3;" --> E: CP1 | <!-- style="background-color: #898AE3;" --> E: CP2 | <!-- style="background-color: #898AE3;" --> E: CP5 | <!-- style="background-color: #898AE3;" --> E: CP6 | <!-- style="background-color: #898AE3;" --> E: CP7 | <!-- style="background-color: #898AE3;" --> E: CP8 |
+| ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
+| `HLT` 0000 | $RF \leftarrow H$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `JMA` 0001 | $A_{15}=1: PC \leftarrow IR_{11-0}$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `JMP` 0010 | $PC \leftarrow IR_{11-0}$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `JSR` 0011 | $A \leftarrow PC$ | $PC \leftarrow IR_{11-0}, MAR \leftarrow IR_{11-0}$ |  |  |  |  |  |  |
+| `SWR` 0100 | $A \leftarrow SWR$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `RAL` 0101 | $Z \leftarrow A$ | $SF \leftarrow E$ |  | $A \leftarrow Z^*$ |  |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `INP` 0110 | $A \leftarrow IN$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `OUT` 0111 | $OUT \leftarrow A$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
+| `NOT` 1000 | $Z \leftarrow A$ | $SF \leftarrow E$ |  | $A \leftarrow \overline{Z}$ |  |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `LDA` 1001 |  | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  | $A \leftarrow MBR$ |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `STA` 1010 |  | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ |  |  | $MBR \leftarrow A$ | $M[MAR] \leftarrow MBR$ |  | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `ADD` 1011 | $Z \leftarrow A$ | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  |  |  | $A \leftarrow Sum(MBR, Z)$ | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `XOR` 1100 | $Z \leftarrow A$ | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  |  |  | $A \leftarrow MBR \oplus Z$ | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `AND` 1101 | $Z \leftarrow A$ | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  |  |  | $A \leftarrow MBR \land Z$ | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `IOR` 1110 | $Z \leftarrow A$ | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  |  |  | $A \leftarrow MBR \lor Z$ | $MAR \leftarrow PC, SF \leftarrow F$ |
+| `NOP` 1111 |  | $MAR \leftarrow PC$ |  |  |  |  |  |  |
 
-Der folgende Automat bildet die Abarbeitung der Instruktionen `HLT`, `JMP`, `JMA` und `JSR` in einem Automaten ab.
+Schreibweise: $Z^*$ ist Z um eine Stelle zyklisch nach links rotiert, $\overline{Z}$ das bitweise Komplement. $\oplus$, $\land$ und $\lor$ sind bitweises XOR, UND und ODER, $Sum$ die Addition. $IN$ und $OUT$ sind Ein- und Ausgaberegister.
 
-![](https://www.plantuml.com/plantuml/png/RLBDZjCm4BxxAKOzxO8gDMaBQBLRRQbOjHM1A4NYi5sjJ6DAmN4YnrdW0U32XMViap1sCfeIjPTuvllnUBxUravQrnHQuC4f62IgAErFi4hc0v0rt2ct-nB15IIlCpZ-_Wl9VJBF7eZ-KHuSV2uj5ETqCUeklYFbalWhixEgKCP1kc3U6AwmzlRuUHunkNQssRb3QK2NfyOJ5Ap2F7wkS_nSxShyOFQicRxeJnCu2gV_1jVN_ZERaTLIkwsvs2W7IwaTr8UzaVeoc264HjbTk7r9WjIgIbeLTk6NG5VZWZmTTzOzZmJheW9NWiojgkj0nGxlOPKzHj5mrB6_5lA_CP7tvadgncFpnsXAfXlvf6YpwzhwtERTlMo7l8NK6ZRDfygMUoiBuiUKCm-mDMS76cIgLhYYe0nd7dtqOuG_s9gJHulxPmym7CvQhcWLMFF_Qv56eYsu7uT-BDg2--FG7uksuFuaz2UYAx3FqICm5LHvXDCFu4l13OztEPSLtDp0yks7Fep1ClxkVNhyyskHlkgpVAP4MYTf7wPScJ8Nr6EvJzYZ4M4y08EZlhVFduqtcV0F8g50Pow25QSXl9GyOb_5f-YjCdbJw7y0)
+Lesebeispiel `ADD 0x082`: In der Holphase landet der Befehl im IR (CP1–CP4), A wird nach Z gerettet (CP7), und in CP8 geht die Adresse `0x082` ins MAR. In der Ausführungsphase liest der Speicher den Operanden ins MBR (CP1), und in CP7 schreibt die ALU $Z + MBR$ nach A. Zusammen sind das $2 \cdot 8 = 16$ Taktschritte für eine Addition.
+
+**Angenommen, in CP8 von `JSR` stünde $PC \leftarrow IR_{11-0}, MAR \leftarrow PC$. Was passiert?**
+
+[( )] Nichts, beide Schreibweisen bedeuten dasselbe.
+[(X)] Das MAR erhält den alten PC. Der nächste Befehl wird hinter `JSR` geholt statt am Anfang des Unterprogramms.
+[( )] Das MAR erhält das Sprungziel, aber der PC bleibt unverändert.
+***************************************************************
+
+Alle Transfers eines Takts lesen die Werte vor dem Takt. Im MAR stünde also der alte PC, das ist die Rücksprungadresse. Der Prozessor würde den Befehl nach `JSR` ausführen, während der PC schon im Unterprogramm steht. Richtig ist deshalb $MAR \leftarrow IR_{11-0}$, wie in der Tabelle.
+
+***************************************************************
+
+Der folgende Automat zeigt die Holphase und die Befehle, die schon in ihr fertig werden, am Beispiel von `HLT`, `NOP`, `JMP`, `JMA` und `JSR`.
+
+```text @plantUML.png
+@startuml
+state "Reset" as Reset : PC ← 0\nMAR ← 0
+state "Speicher lesen (CP1)" as Fetch1 : MBR ← M[MAR]
+state "Warten auf den Speicher (CP2)" as Fetch2
+state "PC erhöhen (CP3)" as Fetch3 : PC ← PC + 1
+state "Befehl laden (CP4)" as Fetch4 : IR ← MBR
+state "Dekodieren (CP5, CP6)" as Fetch56
+state decodefork <<choice>>
+state "HLT (CP7)" as Hlt : RF ← H
+state "nächsten Befehl vorbereiten (CP8)" as Wait : MAR ← PC
+state "Sprung (CP7)" as Jmp : PC ← IR_11-0
+state jmafork <<choice>>
+state "PC sichern (CP7)" as Jsr1 : A ← PC
+state "Unterprogramm anspringen (CP8)" as Jsr2 : PC ← IR_11-0\nMAR ← IR_11-0
+
+[*] --> Reset
+Reset --> Fetch1
+Fetch1 --> Fetch2
+Fetch2 --> Fetch3
+Fetch3 --> Fetch4
+Fetch4 --> Fetch56
+Fetch56 --> decodefork
+decodefork --> Hlt : HLT
+decodefork --> Wait : NOP
+decodefork --> Jmp : JMP
+decodefork --> jmafork : JMA
+jmafork --> Jmp : A_15 = 1
+jmafork --> Wait : A_15 = 0
+decodefork --> Jsr1 : JSR
+Hlt --> Wait
+Jmp --> Wait
+Wait --> Fetch1
+Jsr1 --> Jsr2
+Jsr2 --> Fetch1
+@enduml
+```
 
 
 ## Umsetzung als Schaltnetz / Schaltwerk
@@ -601,7 +721,7 @@ Der folgende Automat bildet die Abarbeitung der Instruktionen `HLT`, `JMP`, `JMA
          +--+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+--+
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-           HLT JMA JMP SRJ CSA RAL INP OUT NOT LDA STA ADD XOR IOR AND NOP
+           HLT JMA JMP JSR SWR RAL INP OUT NOT LDA STA ADD XOR AND IOR NOP
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
             V   V   V   V   V   V   V   V   V   V   V   V   V   V   V   V
          +-----------------------------------------------------------------+  Steuersignale:
@@ -618,7 +738,9 @@ Clock--->|             Sequentielles Schaltnetz                            |    
 
 ### Taktvorgabe
 
-Die Kontrolleinheit benötigt einen Trigger für die Abarbeitung der Instruktionen. Grundlage für den Zeitablauf einer Maschinenoperation ist der Speicherzyklus und der Prozessortakt. Im Modellrechner wird der Ablauf in Phasen zu 8 Taktintervalle unterteilt. In jedem dieser Taktintervalle kann eine Instruktion vollständig oder zur Hälfte ausgeführt werden.
+Die Kontrolleinheit braucht einen Takt, der die Schritte CP1 bis CP8 nacheinander auslöst. Grundlage für den Zeitablauf sind der Speicherzyklus und der Prozessortakt. Im Modellrechner besteht eine Phase (Fetch oder Execute) aus 8 Taktintervallen. In einer Phase wird ein Befehl entweder vollständig ausgeführt (z. B. `JMP`) oder zur Hälfte, wenn er eine Ausführungsphase braucht (z. B. `ADD`).
+
+Den Takt erzeugen Bausteine aus VL 05 und VL 08: Ein Oszillator treibt einen 3-Bit-Zähler, ein 3-zu-8-Dekoder macht aus dem Zählerstand acht nacheinander aktive Leitungen. Das UND-Gatter vor dem Zähler lässt den Takt nur durch, solange das Run-Flip-Flop auf R steht; `HLT` hält so den ganzen Rechner an.
 
 ```text @plantUML.png
 @startditaa
@@ -654,14 +776,23 @@ Oscillator           |---|   |   |
 @endditaa
 ```
 
-### Integrierung der Taktvorgabe in Steuerwerk
+**Ein Steuerwerk soll jede Phase in 16 statt 8 Taktschritte teilen. Wie viele Bit braucht der Zähler?**
 
-Die folgende Abbildung gibt die Kontrolleinheit im schematische Aufbau wieder.  Die wesentlichen Komponenten sind:
+[[4]]
+***************************************************************
 
-1.  der 8-Phasen Taktgenerator
-2.  der Instruktionsdekoder
-3.  die Status-Flip-Flops
-4.  das kombinatorische Schaltnetz zu Erzeugung der Steuersignale.
+$2^4 = 16$: ein 4-Bit-Zähler und ein 4-zu-16-Dekoder. Allgemein braucht man für $n$ Taktschritte $\lceil \log_2 n \rceil$ Bit.
+
+***************************************************************
+
+### Integration der Taktvorgabe in das Steuerwerk
+
+Die folgende Abbildung zeigt den Aufbau der Kontrolleinheit. Die wesentlichen Komponenten sind
+
+1. der 8-Phasen-Taktgenerator,
+2. der Befehlsdekoder,
+3. die Status-Flip-Flops (Run-Flip-Flop R/H und State-Flip-Flop F/E),
+4. das kombinatorische Schaltnetz, das aus Taktschritt, Befehl und Status die Steuersignale erzeugt.
 
 ```ascii
                                                        Instruction Register
@@ -676,7 +807,7 @@ Die folgende Abbildung gibt die Kontrolleinheit im schematische Aufbau wieder.  
 Benutzer                             +--+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+--+
 Eingaben    +---+                       |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
    HLT----->| OR|<-----------------+    |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-   RUN----+ +-+-+                  |   HLT JMA JMP SRJ CSA RAL INP OUT NOT LDA STA ADD XOR IOR AND NOP
+   RUN----+ +-+-+                  |   HLT JMA JMP JSR SWR RAL INP OUT NOT LDA STA ADD XOR AND IOR NOP
           |   |                    |    |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
           V   V     Status FF      |    V   V   V   V   V   V   V   V   V   V   V   V   V   V   V   V
         +-------+  +---+ +---+     | ++----------------------------------------------------------------+  Steuersignale:
@@ -709,16 +840,20 @@ Oscillator           |---|   |   |   |                                          
                       3 zu 8 Decoder
 ```
 
-### Realsierung der kombinatorischen Logik in der Kontrolleinheit
+### Realisierung der kombinatorischen Logik in der Kontrolleinheit
 
-![Schaltung](./images/11_Modell_CPU/EinZyklusBefehle.png)<!-- width="80%" -->
+Jede Zeile der Ablauftabelle wird zu einem UND-Gatter: Taktschritt **und** Befehl **und** Zustand ergeben ein Steuersignal. Das Bild zeigt die Gatter für die Holphase und die Befehle, die in ihr fertig werden.
 
-`Bus off` == Datenfluss: Bus → Register (Register empfängt) /
-`Bus on` == Datenfluss: Register → Bus (Register sendet)
+![Gatter für die Holphase und die Ein-Phasen-Befehle](./images/11_Modell_CPU/EinZyklusBefehle.png)<!-- width="80%" -->
 
-> **Beispiel:** Für den Befehl `JMA` wird in CP7 der Inhalt des Instruktionsregisters in den Programmcounter kopiert. Das `on Bus` beim Instruktionsregister meint hier, dass dieses als Sender agiert und seine Daten auf den Bus legt. Das `Bus off` beim Programmcounter bedeutet, dass dieser als Empfänger die Daten vom Bus übernimmt.
+Das Bild stammt aus einer älteren Fassung des Befehlssatzes: `SRJ` ist unser `JSR`, „Init SF ← HLT“ bedeutet $RF \leftarrow H$ (Run-Flip-Flop auf Halt). Die Spalte „NA“ hat in unserem Befehlssatz keine Entsprechung.
 
-Darüber hinaus macht es dann Sinn die einzelnen Logikelemente der Befehle miteinander zu verzahnen, um die Anzahl der benötigten Logikgatter zu reduzieren. 
+`on Bus`: Das Register legt seinen Inhalt auf den Bus (es sendet).
+`off Bus`: Das Register übernimmt den Wert vom Bus (es empfängt).
+
+> **Beispiel:** Bei `JMA` und $A_{15} = 1$ wird in CP7 das Adressfeld des Instruktionsregisters in den Programmzähler kopiert. `IR on Bus` heißt: Das IR sendet. `PC off Bus` heißt: Der PC übernimmt den Wert vom Bus.
+
+Viele Befehle brauchen dieselben Signale, z. B. $MAR \leftarrow PC$ in CP8. Fasst man diese Gatter zusammen, sinkt die Zahl der Gatter. Die folgenden Bilder zeigen diese Zusammenfassung Schritt für Schritt.
 
 ![kombinatorik1](./images/11_Modell_CPU/kombinatorik1.jpg)<!-- width="20%" -->
 ![kombinatorik2](./images/11_Modell_CPU/kombinatorik2.jpg)<!-- width="20%" -->
@@ -855,7 +990,7 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 
 ### Umsetzung
 
-Das Mikroprogrammwortes umfasst alle Steuersignale für Register, ALU, Speicher, usw., die jeweils durch ein Bit in der repräsentiert sind. Eine Steuerleitung wird aktiviert, wenn dieses Bit auf "1" gesetzt ist. Wird das Bit auf "0" gesetzt, wird die Steuerleitung deaktiviert. Der erste Teil des Mikroprogrammwortes wird entsprechend als Steuerwort bezeichnet.
+Das Mikroprogrammwort enthält alle Steuersignale für Register, ALU, Speicher usw., jedes als ein Bit. Steht das Bit auf 1, ist die Steuerleitung aktiv, steht es auf 0, ist sie inaktiv. Dieser erste Teil des Mikroprogrammworts heißt **Steuerwort**. Im Modellrechner hat er 25 Bit (Bit 24 bis 0), eines für jede Spalte im Speicherauszug unten.
 
 ```text @plantUML.png
 @startditaa
@@ -880,7 +1015,7 @@ Das Mikroprogrammwortes umfasst alle Steuersignale für Register, ALU, Speicher,
     | +---------------------------------------------+------------------+-------+-------+ |     |
     +------------------------------------------------------------------------------------+     |
                               |                                |           |      |            |
-     21                       v                      0         v           v      v            |
+     24                       v                      0         v           v      v            |
       +---------------------------------------------+------------------+-------+-------+       |
       |cC42         Mikroinstruktionsregister       |cFF0 Folgeadresse |c8C2 c |c8C2 s |       |
       +---------------------------------------------+------------------+-------+-------+       |
@@ -897,32 +1032,48 @@ Das Mikroprogrammwortes umfasst alle Steuersignale für Register, ALU, Speicher,
 
 Das Mikroprogrammwort enthält außer dem Steuerteil noch den Adressteil. Der Adressteil eines Mikroprogrammwortes enthält direkt die Adresse des nächsten Mikroprogrammwortes. Allerdings muss der Modellrechner auch auf Statusinformation der ALU und auf den Inhalt des OPCODE-Feldes des IR reagieren, so dass der Ablauf des Mikroprogramms nicht immer gleich ist.
 
-Um die Sprünge zu realisieren werden dem Mikroprogrammwort neben der Folgeadresse zwei Flags beigefügt:
+Für Verzweigungen bekommt das Mikroprogrammwort neben der Folgeadresse zwei Flags:
 
-+ "computed next" `c` - Die Folgeadresse wird aus der Adresse im Adressfeld der MIP und dem OPCODE-Feld des $IR_{15-12}$ gebildet. Dabei wird das OPCODE-Feld auf die Adresse im Adressfeld des MIP-Wortes addiert.
-
-+ skip next on condition `s`- Berücksichtigt wird das Vorzeichenbit des Akkumulators $A_{15}=0$. Trifft die Bedingung zu, d.h. $A_{15}=0$, wird die nächste Instruktion übersprungen (Folgeadresse +1). Trifft die Bedingung nicht zu, wird die nächste Instruktion von der spezifizierten Folgeadresse genommen.
++ `c` (computed next): Die Folgeadresse wird aus dem Adressfeld der Mikroinstruktion und dem Opcode $IR_{15-12}$ berechnet: Der Opcode wird auf die Adresse addiert. So verzweigt das Mikroprogramm nach dem Holen zum passenden Befehl.
++ `s` (skip next on condition): Geprüft wird das Vorzeichenbit des Akkumulators. Ist $A_{15} = 0$, wird die nächste Mikroinstruktion übersprungen (Folgeadresse + 1). Sonst geht es bei der angegebenen Folgeadresse weiter.
 
 ![AdressierungsEinheit](./images/11_Modell_CPU/AdressierungsEinheit.png)<!-- width="60%" -->
 
-### Layout eines Programmes im Mikroprogammspeicher
+### Layout eines Programms im Mikroprogrammspeicher
 
-Und wie sieht das nun konkret aus?
+Und wie sieht das nun konkret aus? Die Adressen 00 bis 04 sind der gemeinsame Prolog, die Holphase. In 04 ist `c` gesetzt: Die Folgeadresse 05 plus Opcode führt für `HLT` (0000) nach 05, für `JMA` (0001) nach 06, für `JMP` (0010) nach 07. Von dort springt jeweils eine Mikroinstruktion zum eigentlichen Mikroprogramm des Befehls.
 
 ![AdressierungsEinheit](./images/11_Modell_CPU/MikroprogrammSpeicherAuszug.png)<!-- width="60%" -->
 
+**Welcher Opcode führt nach der Mikroinstruktion 04 zur Mikroadresse 06?**
+
+[( )] `HLT` (0000)
+[(X)] `JMA` (0001)
+[( )] `JMP` (0010)
+***************************************************************
+
+Folgeadresse 05 plus Opcode 1 ergibt 06. In 06 steht nur der Sprung zum Mikroprogramm von `JMA` ab Adresse 35.
+
+***************************************************************
+
 {{1}}
-> **Frage: ** Welche Vereinfachungsmöglichkeiten sehen Sie?
+> **Frage:** Welche Vereinfachungsmöglichkeiten sehen Sie?
 
 {{2}}
-![AdressierungsEinheit](./images/11_Modell_CPU/MikroprogrammSpeicherAuszugII.png)<!-- width="60%" -->
+<section>
+
+![Vereinfachter Speicherauszug](./images/11_Modell_CPU/MikroprogrammSpeicherAuszugII.png)<!-- width="60%" -->
+
+`JMA` und `JMP` enden mit denselben Mikroinstruktionen ($PC \leftarrow IR_{11-0}$, dann $MAR \leftarrow PC$). `JMA` prüft nur vorher $A_{15}$ und springt dann in den Code von `JMP`. Das spart Wörter im Mikroprogrammspeicher.
+
+</section>
 
 
 ### Horizontale vs. vertikale Mikroprogrammierung
 
-+ _Wie kann der Micro-Code optimiert werden?_ Zielkonflikt: Hardwarekosten gegen Geschwindigkeit und Flexibiltät
++ _Wie kann der Mikrocode optimiert werden?_ Zielkonflikt: Hardwarekosten gegen Geschwindigkeit und Flexibilität
 
-+ _Wie kann des Micro-Wort verkürzt und der M-Speicher vekleinert werden?_ Zielkonflikt: Wortlänge gegen Dekodierungsaufwand und Flexibilität
++ _Wie kann das Mikrowort verkürzt und der Mikroprogrammspeicher verkleinert werden?_ Zielkonflikt: Wortlänge gegen Dekodierungsaufwand und Flexibilität
 
 + _Wie erreicht man größtmöglichen Komfort bei der Programmierung?_ Zielkonflikt: Komfort gegen Effizienz und Flexibilität
 
@@ -944,19 +1095,124 @@ Ausgangspunkt der Mikroprogrammierung:
 1. Mächtige Maschinenbefehle unterstützen den Programmierer.
 2. Leichte Änderbarkeit der Maschinenbefehle ist notwendig, um die Fortentwicklung des Befehlssatzes und Spezialanwendungen zu unterstützen.
 3. Mikroprogramme können leichter entworfen werden als Logik.
-4. Mikroprogramme können komplexe Operationen effizienter bereitstellen als eine Sequenz von Maschineninstruktionen, da sie die Parallelität der Hardware ausnutzen können.
-5. Mikroprogramme können komplexe Operationen effizienter bereitstellen als eine Sequenz von Maschineninstruktionen, da Mikroprogrammspeicher schneller ist als Speicher für Maschinenprogramme.
+4. Eine komplexe Operation als Mikroprogramm ist schneller als dieselbe Operation als Folge von Maschinenbefehlen. Erstens nutzt sie die Parallelität der Hardware: Mehrere Steuerleitungen sind gleichzeitig aktiv.
+5. Zweitens ist der Mikroprogrammspeicher schneller als der Speicher für Maschinenprogramme.
+
+Gegenargument: Jeder Befehl braucht mehrere Mikroschritte, und das Lesen des Mikroprogrammspeichers kostet Zeit. Prozessoren mit kleinem, einfachem Befehlssatz (RISC) wie der ATmega328P verzichten deshalb auf Mikroprogramme und haben ein festverdrahtetes Steuerwerk. Große x86-Prozessoren nutzen beides: einfache Befehle festverdrahtet, komplexe als Mikrocode, der sich sogar per Update ändern lässt.
+
+**Welche Aussage trifft auf vertikale Mikroprogrammierung zu?**
+
+[( )] Jedes Bit des Mikroworts steuert direkt eine Leitung.
+[(X)] Das Mikrowort ist kürzer, braucht aber zusätzliche Dekoder.
+[( )] Sie ist immer schneller als horizontale Mikroprogrammierung.
+***************************************************************
+
+Bei vertikaler Mikroprogrammierung sind Steuerinformationen in Feldern codiert, z. B. 3 Bit für 8 ALU-Operationen statt 8 einzelner Bits. Das spart Speicher, kostet aber Dekoder und damit Zeit. Horizontal steuert jedes Bit direkt eine Leitung.
+
+***************************************************************
+
+## Und im ATmega328P?
+
+    --{{0}}--
+Der Modellrechner braucht für eine Addition 16 Taktschritte. Der Controller auf dem Arduino Uno schafft eine Addition in einem Takt. Woran liegt das? Drei Entscheidungen machen den Unterschied, und alle drei kennen Sie jetzt.
+
+| Modellrechner                                              | ATmega328P                                                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| ein Akkumulator A, zweiter Operand direkt aus dem Speicher (`ADD addr`) | 32 Register `r0` bis `r31`; Rechenbefehle verknüpfen nur Register (`add r24, r22`). Der Speicher wird nur mit eigenen Befehlen gelesen und geschrieben (`lds`, `sts`): **Load/Store-Architektur** |
+| keine Konstante im Befehl, `EINS` liegt im Speicher        | Direktoperand im Befehlswort: `adiw r24, 1`                                                          |
+| Befehle und Daten im selben Speicher (Von Neumann)         | Harvard: Befehle aus dem Flash, Daten aus dem SRAM, über getrennte Busse (VL 10)                     |
+| Fetch und Execute nacheinander, je 8 Taktschritte          | Holen des nächsten Befehls **während** der aktuelle ausgeführt wird: zweistufige Pipeline           |
+| 16-Bit-Befehlswort: 4 Bit Opcode, 12 Bit Adresse           | 16-Bit-Befehlswort, z. B. `add r24, r22` = `0000 1111 1000 0110`: Opcode und zwei 5-Bit-Registernummern |
+| Steuerwerk festverdrahtet oder mikroprogrammiert           | festverdrahtet; die meisten Befehle brauchen einen Takt                                              |
+| `JSR` legt die Rücksprungadresse in A ab                   | `call` legt sie auf einen Stack, `ret` holt sie zurück (VL 14)                                      |
+
+Was ein Compiler für den ATmega328P aus unserem C-Fragment macht, zeigt `avr-gcc -Os` (`var` ist hier eine globale Variable vom Typ `int16_t`, `PORTB` das Ausgaberegister von Port B):
+
+| Modellrechner | ATmega328P                              | Bemerkung                                                                     |
+| ------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
+| `LDA VAR`     | `lds r24, var`<br>`lds r25, var+1`      | 16 Bit in zwei 8-Bit-Registern                                                 |
+| `JMA IF`      | `sbrs r25, 7`<br>`rjmp ende`            | Bit 7 des oberen Bytes ist das Vorzeichen; ist es gesetzt, wird der Sprung übersprungen |
+| `ADD EINS`    | `adiw r24, 1`                           | die 1 steht im Befehl                                                         |
+| `STA VAR`     | `sts var+1, r25`<br>`sts var, r24`      |                                                                               |
+| `OUT`         | `out 0x05, r24`                         | `0x05` ist die I/O-Adresse von `PORTB` (Datenadresse `0x25`, VL 10)           |
+| `HLT`         | `ret`                                   | zurück zum Aufrufer; ein Controller hält nie an                               |
+
+Die Struktur ist dieselbe: laden, Vorzeichen prüfen, bedingt springen, rechnen, speichern, ausgeben.
+
+**Warum braucht der ATmega328P für `add r24, r22` keinen Speicherzugriff auf Daten?**
+
+[( )] Weil er keinen Datenspeicher hat.
+[(X)] Weil beide Operanden in Registern liegen; Rechenbefehle greifen bei einer Load/Store-Architektur nie auf den Speicher zu.
+[( )] Weil das Ergebnis nicht gespeichert wird.
+***************************************************************
+
+Der Modellrechner holt den zweiten Operanden bei jedem `ADD` aus dem Speicher und braucht dafür eine eigene Phase. Beim AVR stehen beide Operanden in Registern. Der Zugriff auf den Speicher ist in eigene Befehle (`lds`, `sts`) ausgelagert, die man nur braucht, wenn die Register nicht reichen. Mit 32 Registern ist das selten.
+
+***************************************************************
+
+## Ausblick: Pipeline
+
+    --{{0}}--
+Die Ablauftabelle zeigt, dass Holphase und Ausführungsphase verschiedene Teile des Rechners benutzen. Warum also warten, bis ein Befehl fertig ist, bevor der nächste geholt wird?
+
+Im Modellrechner läuft ein Befehl nach dem anderen durch Fetch und Execute. Während ein Befehl ausgeführt wird, steht der Weg zum Befehlsspeicher still. Eine **Pipeline** holt den nächsten Befehl schon, während der aktuelle noch ausgeführt wird, wie ein Fließband:
+
+<!--
+style="width: 70%; min-width: 420px; max-width: 640px;"
+-->
+```ascii
+Ohne Pipeline (Modellrechner)
+
+  Phase        1       2       3       4       5       6
+           +-------+-------+
+  Befehl 1 | Fetch |Execute|
+           +-------+-------+-------+-------+
+  Befehl 2                 | Fetch |Execute|
+                           +-------+-------+-------+-------+
+  Befehl 3                                 | Fetch |Execute|
+                                           +-------+-------+
+
+Mit zweistufiger Pipeline (ATmega328P)
+
+  Takt         1       2       3       4
+           +-------+-------+
+  Befehl 1 | Fetch |Execute|
+           +-------+-------+-------+
+  Befehl 2         | Fetch |Execute|
+                   +-------+-------+-------+
+  Befehl 3                 | Fetch |Execute|
+                           +-------+-------+
+```
+
+Jeder Befehl braucht weiterhin zwei Schritte, aber in jedem Takt wird ein Befehl fertig. Dafür müssen zwei Bedingungen erfüllt sein:
+
+1. **Getrennte Wege zu Befehlen und Daten.** Holen und Ausführen greifen gleichzeitig auf den Speicher zu. Das gelingt ohne Konflikt mit der Harvard-Architektur aus VL 10.
+2. **Jede Stufe in einem Takt.** Das geht mit Registeroperanden und einem festverdrahteten Steuerwerk, nicht mit einem Operanden aus dem langsamen Speicher und acht Mikroschritten.
+
+Schwierig wird es bei Sprüngen: Der schon geholte Befehl hinter einem Sprung ist der falsche und muss verworfen werden. Deshalb braucht ein ausgeführter Sprung beim ATmega328P zwei Takte statt einem. Große Prozessoren haben Pipelines mit 10 bis 20 Stufen und sagen Sprünge vorher (Sprungvorhersage), damit die Pipeline selten leerläuft.
+
+**Ein Programm aus 100 Befehlen ohne Sprünge läuft durch eine zweistufige Pipeline. Wie viele Takte dauert es ungefähr?**
+
+[( )] 200
+[(X)] 101
+[( )] 50
+***************************************************************
+
+Der erste Befehl braucht 2 Takte, danach wird in jedem Takt ein weiterer fertig: $2 + 99 = 101$ Takte statt $2 \cdot 100 = 200$. Die Pipeline verdoppelt den Durchsatz, nicht die Geschwindigkeit eines einzelnen Befehls.
+
+***************************************************************
 
 ## Was Sie heute mitnehmen
 
     --{{0}}--
-Diese fünf Punkte fassen zusammen, wie der Modellrechner einen Befehl nach dem anderen holt und ausführt und wie sein Steuerwerk gebaut werden kann. Wenn Sie die Fragen darunter beantworten und einen Befehl Takt für Takt verfolgen können, haben Sie das Handwerkszeug, um ab Januar den Befehlssatz eines echten Controllers zu lesen.
+Diese Punkte fassen zusammen, wie der Modellrechner einen Befehl nach dem anderen holt und ausführt, wie sein Steuerwerk gebaut werden kann und warum ein echter Controller schneller ist. Wenn Sie die Fragen darunter beantworten und einen Befehl Takt für Takt verfolgen können, haben Sie das Handwerkszeug, um im Januar den Befehlssatz des ATmega328P zu lesen.
 
-+ **Das Wortformat bestimmt den Befehlssatz:** Der Modellrechner arbeitet mit 16-Bit-Worten für Befehle und Daten. Vier Bit codieren den Opcode, zwölf Bit die Adresse – jedes zusätzliche Opcode-Bit halbiert den adressierbaren Speicher.
-+ **Ein Register, viel Speicher:** Der **Akkumulator** A ist das einzige allgemeine Register. Konstanten und Variablen liegen im Speicher, und was nicht als Befehl existiert – etwa ein Rechtsshift um mehrere Stellen –, muss als Programm nachgebildet werden.
-+ **Der Befehlszyklus** läuft über **Programmzähler**, **MAR**, **MBR** und **Instruktionsregister**: Befehl holen, Programmzähler erhöhen, dekodieren und – falls ein Operand gebraucht wird – in einer Ausführungsphase fortsetzen. Die **Register-Transfer-Sprache** beschreibt jeden Takt dieses Ablaufs.
++ **Das Wortformat bestimmt den Befehlssatz:** Der Modellrechner arbeitet mit 16-Bit-Worten für Befehle und Daten. Vier Bit codieren den Opcode, zwölf Bit die Adresse. Jedes zusätzliche Opcode-Bit halbiert den adressierbaren Speicher.
++ **Ein Register, viel Speicher:** Der **Akkumulator** A ist das einzige allgemeine Register, der zweite Operand kommt aus dem Speicher. Konstanten und Variablen liegen im Speicher. Was nicht als Befehl existiert, etwa ein Rechtsshift um mehrere Stellen, muss ein Programm nachbilden.
++ **Der Befehlszyklus** läuft über **Programmzähler**, **MAR**, **MBR** und **Instruktionsregister**: Befehl holen, Programmzähler erhöhen, dekodieren und, falls nötig, in einer Ausführungsphase fortsetzen. Die **Register-Transfer-Sprache** beschreibt jeden Taktschritt; alle Transfers eines Takts geschehen gleichzeitig.
 + **Das Steuerwerk als Schaltwerk** besteht aus einem 8-Phasen-Taktgenerator, dem Befehlsdekoder, Status-Flip-Flops und einem Schaltnetz, das die Steuersignale erzeugt.
 + **Mikroprogrammierung** ersetzt dieses Schaltnetz durch einen Speicher: Jedes Mikroprogrammwort enthält die Steuersignale und die Folgeadresse. **Horizontal** steuert jedes Bit direkt eine Leitung, **vertikal** sind die Steuerinformationen in Feldern codiert.
++ **Der ATmega328P** ist schneller, weil er Register statt Speicheroperanden verwendet (Load/Store), Befehle und Daten trennt (Harvard) und den nächsten Befehl holt, während der aktuelle läuft (**Pipeline**).
 
 **Prüfen Sie sich:**
 
@@ -966,8 +1222,59 @@ Diese fünf Punkte fassen zusammen, wie der Modellrechner einen Befehl nach dem 
 + Beschreiben Sie die Vorgänge in der Fetch- und der Execute-Phase für den Befehl `ADD addr` in Register-Transfer-Sprache.
 + Aus welchen Komponenten besteht das Steuerwerk, wenn es als Schaltwerk umgesetzt wird, und wozu dient das State-Flip-Flop?
 + Worin unterscheiden sich festverdrahtete und mikroprogrammierte Steuerwerke, und welche Vor- und Nachteile haben horizontale und vertikale Mikroprogrammierung?
++ Warum braucht eine Pipeline getrennte Wege zu Befehlen und Daten, und was passiert bei einem Sprung?
 
 ## Hausaufgaben
 
-1. Entwerfen Sie die Implementierung einer Subtraktionsinstruktion für den Modellrechner.
-2. Schreiben Sie ein Assemblerprogramm für den Modellrechner, dass im Speicher die Zahlen von 0-9 ablegt und darüber eine Summe bildet.
+Bis Weihnachten gibt es kein Übungsblatt mehr zu dieser Vorlesung. Teil A prüfen Sie direkt hier, Teil B ist zum Knobeln über die Feiertage; den Assembler und den Simulator finden Sie oben verlinkt.
+
+**Teil A – mit Selbstkontrolle**
+
+**Aufgabe 1:** Welcher Befehl steht im Speicherwort `1010 0000 1000 0011`?
+
+[( )] `LDA 0x083`
+[(X)] `STA 0x083`
+[( )] `ADD 0x083`
+[( )] `STA 0x831`
+***************************************************************
+
+Die oberen 4 Bit `1010` sind der Opcode von `STA`, die unteren 12 Bit `0000 1000 0011` die Adresse `0x083`.
+
+***************************************************************
+
+**Aufgabe 2:** Wie viele Taktschritte (CP) braucht der Modellrechner für `LDA addr`, vom Holen bis zum nächsten Befehl?
+
+[[16]]
+***************************************************************
+
+`LDA` braucht die Holphase (8 Taktschritte) und eine Ausführungsphase (8 Taktschritte), in der der Operand aus dem Speicher gelesen und nach A kopiert wird ($A \leftarrow MBR$ in CP5).
+
+***************************************************************
+
+**Aufgabe 3:** In welchem Taktschritt der Holphase wird bei `JMP` der Programmzähler überschrieben, und welchen Wert hat er davor?
+
+[( )] in CP3, davor die Adresse des `JMP`-Befehls
+[(X)] in CP7, davor die Adresse des Befehls hinter `JMP`
+[( )] in CP8, davor das Sprungziel
+***************************************************************
+
+In CP3 wird der PC für alle Befehle um 1 erhöht und zeigt dann auf den Befehl hinter `JMP`. In CP7 überschreibt $PC \leftarrow IR_{11-0}$ ihn mit dem Sprungziel, und in CP8 kommt das Ziel ins MAR. Den erhöhten PC nutzt `JSR` als Rücksprungadresse.
+
+***************************************************************
+
+**Teil B – zum Knobeln**
+
+**Aufgabe 4: Subtraktion**
+
+1. Schreiben Sie ein Programm für den Modellrechner, das $M[\texttt{0x080}] - M[\texttt{0x081}]$ berechnet und das Ergebnis an `0x082` ablegt. Tipp: $x - y = x + \overline{y} + 1$ (VL 09).
+2. Ein neuer Befehl `SUB addr` soll $A \leftarrow A - M[addr]$ in einem Befehl ausführen. Er bekommt den Opcode 0110 von `INP`. Beschreiben Sie Holphase und Ausführungsphase in Register-Transfer-Sprache wie bei `ADD`. Welche Operation muss die ALU dafür zusätzlich können?
+
+**Aufgabe 5: Summe der Zahlen 0 bis 9**
+
+Schreiben Sie ein Programm, das die Zahlen 0 bis 9 an die Adressen `0x090` bis `0x099` schreibt und anschließend ihre Summe bildet. Prüfen Sie es im [Assembler](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/index.html), der das Programm direkt im Simulator öffnet.
+
+Tipp: Der Modellrechner kennt keine Adresse in einem Register (indirekte Adressierung). Um nacheinander an `0x090`, `0x091`, … zu schreiben, muss das Programm seinen eigenen `STA`-Befehl ändern: das Befehlswort laden, 1 addieren und zurückschreiben. Befehle sind auch nur Daten (VL 10). Das letzte Beispiel unter [Beispiele](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/beispiele.html) zeigt die Technik.
+
+## Nächste Vorlesung
+
+Am **Mittwoch, 06.01.**, sehen wir uns den echten Rechner an: den ATmega328P auf dem Arduino Uno. Wir vergleichen Mikroprozessor und Mikrocontroller und lernen Speicher, Taktgenerator, Reset und die digitalen Ein- und Ausgänge kennen. Die zweistufige Pipeline aus dem Ausblick begegnet uns dort wieder. In den praktischen Übungen ab Januar programmieren Sie den Controller dann selbst.

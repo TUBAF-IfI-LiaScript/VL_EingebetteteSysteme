@@ -1239,7 +1239,8 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
     "Ausgangspunkt",
     "Wortformate",
     "Wie sieht ein Programm dann aus?",
-    "Elemente des Modelle-Rechners",
+    "Vom C-Code zum Modellrechner",
+    "Elemente des Modellrechners",
     "Speicherbezogene Komponente",
     "Datenpfadbezogene Komponente",
     "Steuerwerk",
@@ -1249,16 +1250,19 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
     "Abläufe der Befehlsabarbeitung",
     "Umsetzung als Schaltnetz / Schaltwerk",
     "Taktvorgabe",
-    "Integrierung der Taktvorgabe in Steuerwerk",
-    "Realsierung der kombinatorischen Logik in der Kontrolleinheit",
+    "Integration der Taktvorgabe in das Steuerwerk",
+    "Realisierung der kombinatorischen Logik in der Kontrolleinheit",
     "Beschränkungen der aktuellen Lösung",
     "Mikroprogramme",
     "Umsetzung",
-    "Layout eines Programmes im Mikroprogammspeicher",
+    "Layout eines Programms im Mikroprogrammspeicher",
     "Horizontale vs. vertikale Mikroprogrammierung",
     "Diskussion",
+    "Und im ATmega328P?",
+    "Ausblick: Pipeline",
     "Was Sie heute mitnehmen",
-    "Hausaufgaben"
+    "Hausaufgaben",
+    "Nächste Vorlesung"
    ]
   },
   {
@@ -2755,7 +2759,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "MAR und MBR",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 6,
+   "abschnitt": 7,
    "ebene": 2,
    "code": true,
    "erklaerung": "Speicher-Adress-Register (MAR) und Speicher-Puffer-Register (MBR) halten Adresse und Datenwort während eines Speicherzugriffs fest und entkoppeln so den langsamen Speicher vom Prozessor.",
@@ -2766,7 +2770,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "Akkumulator",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 7,
+   "abschnitt": 8,
    "ebene": 2,
    "code": false,
    "erklaerung": "Register A – im Modellrechner das einzige allgemeine Register; alle Rechenbefehle verknüpfen A mit einem Speicherwort und schreiben das Ergebnis zurück nach A.",
@@ -2777,7 +2781,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "PC und Befehlsregister",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 8,
+   "abschnitt": 9,
    "ebene": 1,
    "code": false,
    "erklaerung": "Der Programmzähler (PC) zeigt auf den nächsten Befehl, das Befehlsregister (IR) hält den gerade ausgeführten; Sprünge überschreiben den PC.",
@@ -2788,7 +2792,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "Fetch- und Execute-Phase",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 10,
+   "abschnitt": 11,
    "ebene": 2,
    "code": false,
    "erklaerung": "Einfache Befehle (HLT, Sprünge) sind nach der Holphase fertig, Rechen- und Speicherbefehle brauchen eine zweite Phase; ein State-Flip-Flop merkt sich, welche gerade läuft.",
@@ -2799,7 +2803,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "Register-Transfer-Sprache",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 11,
+   "abschnitt": 12,
    "ebene": 2,
    "code": false,
    "erklaerung": "Kurzschrift für Datenbewegungen zwischen Registern, z. B. PC ← PC + 1 oder bedingt A15 = 1: PC ← IR.",
@@ -2810,7 +2814,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "8-Phasen-Takt",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 14,
+   "abschnitt": 15,
    "ebene": 2,
    "code": false,
    "erklaerung": "Ein 3-Bit-Zähler mit 3-zu-8-Dekoder teilt jede Phase in die Taktschritte CP1 bis CP8, in denen jeweils bestimmte Registertransfers stattfinden.",
@@ -2821,7 +2825,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "festverdrahtetes Steuerwerk",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 13,
+   "abschnitt": 14,
    "ebene": 2,
    "code": false,
    "erklaerung": "Steuerwerk als Automat aus Gattern: Opcode-Dekoder, Takt und Status-Flip-Flops erzeugen über ein Schaltnetz alle Steuersignale.",
@@ -2832,7 +2836,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "Mikroprogramm",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 18,
+   "abschnitt": 19,
    "ebene": 1,
    "code": false,
    "erklaerung": "Statt fester Logik liegt für jeden Maschinenbefehl eine Folge von Steuerwörtern in einem Speicher – leichter zu entwerfen und zu ändern.",
@@ -2843,11 +2847,33 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "name": "horizontal/vertikal",
    "linie": "rechner",
    "vl": 11,
-   "abschnitt": 21,
+   "abschnitt": 22,
    "ebene": 2,
    "code": false,
    "erklaerung": "Horizontal steuert jedes Bit direkt eine Leitung (schnell, aber lange Wörter); vertikal sind die Steuerinformationen in Feldern codiert (kurz, aber zusätzlicher Dekodieraufwand).",
    "fehlvorstellung": null
+  },
+  {
+   "id": "load_store",
+   "name": "Load/Store-Architektur",
+   "linie": "rechner",
+   "vl": 11,
+   "abschnitt": 24,
+   "ebene": 2,
+   "code": false,
+   "erklaerung": "Rechenbefehle verknüpfen nur Register; der Speicher wird ausschließlich mit eigenen Lade- und Speicherbefehlen (beim AVR lds, sts) angesprochen – anders als beim Akkumulator des Modellrechners, der den zweiten Operanden direkt aus dem Speicher holt.",
+   "fehlvorstellung": null
+  },
+  {
+   "id": "pipeline",
+   "name": "Pipeline",
+   "linie": "rechner",
+   "vl": 11,
+   "abschnitt": 25,
+   "ebene": 1,
+   "code": false,
+   "erklaerung": "Der nächste Befehl wird schon geholt, während der aktuelle ausgeführt wird – wie am Fließband. Der ATmega328P hat eine zweistufige Pipeline und schafft so die meisten Befehle in einem Takt; Sprünge kosten einen Takt extra, weil der vorab geholte Befehl verworfen wird.",
+   "fehlvorstellung": "„Eine Pipeline macht jeden einzelnen Befehl schneller.“"
   },
   {
    "id": "mikrocontroller",
@@ -3961,6 +3987,26 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "text": "umgeht mit getrennten Bussen den"
   },
   {
+   "von": "pipeline",
+   "nach": "harvard",
+   "text": "braucht getrennte Wege wie bei der"
+  },
+  {
+   "von": "pipeline",
+   "nach": "befehlsphasen",
+   "text": "überlappt die"
+  },
+  {
+   "von": "load_store",
+   "nach": "akkumulator",
+   "text": "ersetzt beim AVR den"
+  },
+  {
+   "von": "atmega328",
+   "nach": "pipeline",
+   "text": "hat eine zweistufige"
+  },
+  {
    "von": "ddrx",
    "nach": "register",
    "text": "ist ein"
@@ -4460,7 +4506,7 @@ footer > .fuss-marke { grid-column: 2; grid-row: 1 / span 4; justify-self: end; 
    "titel": "Simulator des Modellrechners",
    "fach": "Rechnerbau",
    "vl": 11,
-   "abschnitt": 5,
+   "abschnitt": 6,
    "datensatz": "Web-Simulation (Fabian Bär) für Speicher, Rechenwerk und den manuell getakteten Gesamtrechner",
    "schlagworte": [
     "mar_mbr",

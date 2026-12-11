@@ -2,6 +2,23 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.39] - 2026-12-11
+
+### Changed
+- **11_Modell_CPU (0.1.0):** Überarbeitet nach den Persona-Reviews. Abschnittstitel bleiben, weil die Kurslandkarte auf sie verweist (Ausnahme: „Elemente des Modellrechners“, Karte angepasst).
+  - Ausgangspunkt: Merke-Kasten „Was sich gegenüber VL 10 ändert“ (Akkumulator statt A/B, Operand aus dem Speicher, Opcode und Adresse in einem 16-Bit-Wort, MAR/MBR), PDP-8 als Vorbild.
+  - Befehlstabelle vollständig beschrieben (`INP`, `OUT`, `JMA` mit $A_{15}$); Programme im 16-Bit-Format mit 12-Bit-Adressen in Hex; neuer Unterabschnitt „Vom C-Code zum Modellrechner“.
+  - Mitmachen: Rechtsshift-Programm über `#prg=` direkt im Simulator `programs/computer/` (richtige und fehlerhafte Fassung zum Vergleich), Assembler verlinkt. 14 Quizze (vorher 0).
+  - RTL: Semantik festgelegt (alle Transfers eines Takts gleichzeitig, rechte Seiten lesen den alten Wert), Definitionstabelle neu. Ablauftabelle gedreht (eine Zeile pro Befehl, Holphase CP1–CP6 getrennt), damit sie auf eine Folie passt.
+  - Zustandsdiagramm des Befehlszyklus als `@startdot`, Automat der Holphase inline statt als plantuml.com-Link.
+  - Datenpfad: SWR nur Eingabe, Ausgaberegister OUT ergänzt (beide Blockbilder), Begründung für das Hilfsregister Z.
+  - Taktgeber, Gatterbild und Mikroprogramm mit Lesehilfen (computed next für JMA, gemeinsamer Code von JMA/JMP), Quiz zu vertikaler Mikroprogrammierung, Diskussion um RISC/festverdrahtet ergänzt.
+  - Neu: „Und im ATmega328P?“ (Akkumulator vs. 32 Register, Load/Store, Direktoperand, Harvard, Pipeline; C-Fragment mit `avr-gcc -Os` übersetzt), „Ausblick: Pipeline“ (zweistufig, Sprünge), Hausaufgaben mit Teil A (Selbstkontrolle) und Teil B (Subtraktion, Summe 0–9 mit Hinweis auf selbstmodifizierenden Code), „Nächste Vorlesung“.
+
+### Fixed
+- **11_Modell_CPU (0.1.0):** Rechtsshift-Schleife rotierte einmal zu oft (Konstante 16 → 15; per Python-Modell für alle AR = 0…15 und im Web-Simulator geprüft). C-Lösung: `SWR` statt `OUT`, Codierungen von `JMA`/`STA` passten nicht zur Adresse, Adresse doppelt, 12-Bit-Datenworte, Schleife statt `if`. `ADD_B` = 0110 und $S$-Spalte im Ausgangspunkt entfernt. `CSA`/`SRJ`/`RTS` (alter Befehlssatz) → `SWR`/`JSR`, Rücksprung ohne `RTS` erklärt. Dekodierer: `AND`/`IOR` vertauscht. `JSR` in CP8 schrieb den alten PC ins MAR (jetzt $MAR \leftarrow IR_{11-0}$), auch im Zustandsdiagramm (`MBR` → `MAR`). Spalten `INP`/`OUT` waren leer. RTL-Definition „Bedingungen“ und Beispiel $C_n \cdot CLR$ falsch erklärt. Operand „über den weiterbewegten PC“ (Konvention aus VL 10). „Taktintervall“ statt „Phase“. Mikroinstruktion „21…0“ (es sind 25 Steuerbits). `$2^12$`. Datenblatt-Link zeigte auf die Automotive-Fassung. Zahlreiche Tippfehler.
+- **Kurslandkarte:** Neue Begriffe „Pipeline“ und „Load/Store-Architektur“ (VL 11) mit Beziehungen zu Harvard, Fetch/Execute, Akkumulator und ATmega328P; Abschnittstitel der Simulator-Anwendung angepasst.
+
 ## [0.7.38] - 2026-12-10
 
 ### Fixed
