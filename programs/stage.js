@@ -25,3 +25,42 @@ function simParams() {
         .forEach((value, key) => params.set(key, value));
     return params;
 }
+
+// labelSignals(): schreibt neben die Kästchen der Steuersignale ihren Namen
+// (wie in computer/controlsignals.js) und als Tooltip den Transfer.
+const SIGNAL_LABELS = {
+    mbrInputEnable:  ["mbrIn",   "MBR ← Bus"],
+    mbrOutputEnable: ["mbrOut",  "Bus ← MBR"],
+    marInputEnable:  ["marIn",   "MAR ← Bus"],
+    memWrEnable:     ["memWrite","M[MAR] ← MBR"],
+    memToMbr:        ["memRead", "MBR ← M[MAR]"],
+    aIn:             ["aIn",     "A ← Bus"],
+    aOut:            ["aOut",    "Bus ← A"],
+    aToZ:            ["aToZ",    "Z ← A"],
+    oToA:            ["oToA",    "A ← ALU-Ergebnis"],
+    irIn:            ["irIn",    "IR ← Bus"],
+    irOut:           ["irOut",   "Bus ← IR (Adressteil)"],
+    pcIn:            ["pcIn",    "PC ← Bus"],
+    pcOut:           ["pcOut",   "Bus ← PC"],
+    pcCount:         ["pcInc",   "PC ← PC + 1"],
+    swrOut:          ["swrOut",  "Bus ← SWR"],
+    outIn:           ["outIn",   "OUT ← Bus"]
+};
+function labelSignals() {
+    for (const id in SIGNAL_LABELS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const [name, transfer] = SIGNAL_LABELS[id];
+        el.title = name + ": " + transfer;
+        const s = document.createElement("span");
+        s.textContent = name;
+        s.style.cssText = "font: 10px sans-serif; background: rgba(255,255,255,0.8); padding: 0 2px; margin-left: 2px; vertical-align: middle;";
+        if (id === "memWrEnable") {
+            // links neben das Kästchen, sonst überdeckt es memRead
+            s.style.position = "absolute";
+            s.style.right = "100%";
+            s.style.top = "2px";
+        }
+        el.appendChild(s);
+    }
+}

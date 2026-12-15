@@ -2,6 +2,24 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.40] - 2026-12-11
+
+### Added
+- **11_Modell_CPU (0.1.1):** Ausführbare Assemblerblöcke (Makro `@assembler` auf Basis von `programs/assembler/assembler.js`): Rechtsshift, C-Fragment und Hausaufgabe 5 werden im Skript übersetzt, als Speichertabelle gezeigt und im eingebetteten Simulator gestartet (ersetzt die langen `#prg=`-Links; Konstante 16 statt 15 jetzt durch Ändern einer Zeile). Handgetakteter Simulator in „Und jetzt alles zusammen“ eingebettet. Neuer Unterabschnitt „Das Mikroprogramm des Simulators“: `controlsignals.js` als Mikroprogrammspeicher, `ADD` als Tabelle, eingebetteter Simulator, Quiz 7 Mikroschritte gegen 16 Taktschritte.
+- **11_Modell_CPU (0.1.1), nach Persona-Review der Simulator-Teile:** Kasten „Schreibweise des Assemblers“ (Zahlen dezimal ohne `0x`, Zweierkomplement, Marken, Kommentare, 12/16 Bit). Makro `@assembler.mit(mem, tpf)` für Speicherausschnitt und Tempo, Kommentare am Zeilenende und Tabs erlaubt, Warnungen bei abgeschnittenen Werten, doppelten Marken und doppelt belegten Adressen. Handsimulator: Bedienung (Out/In, Takt = steigende Flanke), PC startet bei `0x010`, Quiz zu $MAR \leftarrow PC$ mit Lösung der ganzen Holphase, Link mit Programm. Mikroprogramm-Folie: Tabelle „Folienmodell vs. Simulator“, Mikroadresse binär erklärt, Takten von Hand bzw. 1 s Pause. Hausaufgabe 5: Speicherausschnitt ab `0x090`, Hinweis zum Schleifenende; 4.2 als Papieraufgabe gekennzeichnet.
+- **programs/computer:** URL-Parameter `tpf` (Takte pro Bild), `dt` (Pause in ms) und `run=1` (Autotakt starten). **programs/computermanuell:** URL-Parameter `pc` (Startwert des Programmzählers). Beide: Steuersignale beschriftet (Namen wie in `controlsignals.js`, Transfer als Tooltip, `stage.js`).
+
+### Removed
+- **11_Modell_CPU (0.1.1):** Befehl `INP` gestrichen, Opcode 0110 ist frei (Hausaufgabe 4.2 belegt ihn mit `SUB`). Im Modell war `INP` ($A \leftarrow IN$) gleichbedeutend mit `SWR`; der eigentliche Unterschied, ein Eingabegerät mit Bereit-Signal, fehlt dem Modellrechner. Neue Zeile im ATmega-Vergleich: Eingänge als Pins, Polling oder Interrupt. Befehlstabelle, Ablauftabelle, Dekodierer-Bilder, Vergleichstabelle Folie/Simulator angepasst; Assembler und Simulatoren führen 0110 als `---`.
+
+### Changed
+- **11_Modell_CPU (0.1.1):** „Nächste Vorlesung“: Rest von VL 11 am 06.01. als Überleitung zum AVR, vorbereitet auf die erste Praxisübung.
+
+### Fixed
+- **11_Modell_CPU:** „Sprung über den Else-Zweig“, das Fragment hat kein `else`.
+- **programs/computer:** Opcode 0110 lief in eine Mikroschleife, die den PC endlos erhöhte; hält jetzt an wie `HLT`.
+- **programs/computermanuell:** Programm per `#prg=` brach mit `parseFromUInt is not a function` ab (Methode fehlte in `basictypes.js`).
+
 ## [0.7.39] - 2026-12-11
 
 ### Changed

@@ -31,7 +31,7 @@ const OPCODES = [
     "JSR",//0011
     "SWR",//0100
     "RAL",//0101
-    "INP",//0110
+    "---",//0110 frei
     "OUT",//0111
     "NOT",//1000
     "LDA",//1001
@@ -290,6 +290,11 @@ onload = function() {
     document.getElementById("mmioScreen").appendChild(mmioScreen.getHtmlElement());
 
     let mmioElements = [mmioMem,mmioScreen];
+
+    // Optional: #...&pc=10 setzt den Programmzähler (hex) vor dem ersten Takt
+    const pcStart = parseInt(params.get("pc") || "", 16);
+    if (!isNaN(pcStart)) pc.valueNode.set(bitsDatatype.parseFromUInt(pcStart, arc));
+    labelSignals();
     
     window.setInterval(function() {
         world.tick();

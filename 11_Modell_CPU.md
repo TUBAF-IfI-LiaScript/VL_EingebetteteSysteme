@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.0
+version:  0.1.1
 language: de
 narrator: Deutsch Female
 
@@ -18,6 +18,92 @@ mark: <span style="background-color: @0;
 red:  @mark(#FF888888,@0)
 blue: @mark(lightblue,@0)
 gray: @mark(gray,@0)
+
+script:   https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/assembler.js
+
+simulator: <iframe src="https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/@0" style="width: 100%; aspect-ratio: 1160 / 925; border: 1px solid #ccc;"></iframe>
+
+assembler: @assembler_(@uid,auto,100)
+
+assembler.mit: @assembler_(@uid,@0,@1)
+
+@assembler_
+<script>
+(function () {
+  // @0: eindeutige ID, @1: Speicherausschnitt ab Adresse (hex) oder auto, @2: Takte pro Bild
+  const SIM = "https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html";
+  const raw = String.raw`@input`;
+  // Tabs zu Leerzeichen; Kommentare "@ …" und "; …" auch am Zeilenende entfernen
+  const src = raw.replace(/\t/g, " ").split("\n")
+                 .map(l => l.replace(/;.*$/, "").replace(/(^|\s)@(\s.*)?$/, "$1")).join("\n");
+  const h = (n, d) => (n >>> 0).toString(16).toUpperCase().padStart(d, "0");
+  const b = n => h(n, 4).split("").map(x => parseInt(x, 16).toString(2).padStart(4, "0")).join(" ");
+  let lines, resolved, words;
+  try {
+    lines = assembleStep1(src);
+    resolved = assembleStep2(assembleStep1(src));
+    words = assemble(src);
+  } catch (e) {
+    console.error("Fehler im Programm: " + e.message.replace("unknown word", "unbekanntes Wort"));
+    return "LIA: stop";
+  }
+  // Adressen der Quelltextzeilen bestimmen (wie im Assembler)
+  const rows = [], seen = {}, labels = {}, warn = [];
+  let addr = 0, label = "";
+  for (const l of lines) {
+    let t = l.slice();
+    if (t[0].endsWith(":")) {
+      const name = t[0].slice(0, -1);
+      const n = Math.floor(name * 1);
+      if (isNaN(n)) {
+        if (labels[name]) warn.push("Sprungmarke " + name + " ist doppelt definiert, es gilt die letzte.");
+        labels[name] = true;
+        label = name;
+      } else addr = n;
+      t = t.slice(1);
+      if (t.length === 0) continue;
+    }
+    if (seen[addr]) warn.push("Adresse 0x" + h(addr, 3) + " ist doppelt belegt, die spätere Zeile gewinnt.");
+    seen[addr] = true;
+    rows.push({ addr: addr, label: label, text: t.join(" ") });
+    label = "";
+    addr++;
+  }
+  // Werte, die der Assembler stillschweigend abschneiden würde
+  for (const r of rows) {
+    const l = resolved[r.addr] || [];
+    const isOp = OPCODES.indexOf((l[0] + "").toUpperCase()) >= 0;
+    const v = (isOp ? l[1] : l[0]) * 1;
+    if (isOp && l.length > 1 && (v < 0 || v > 0xFFF || !Number.isInteger(v)))
+      warn.push("0x" + h(r.addr, 3) + ": Adresse " + l[1] + " passt nicht in 12 Bit.");
+    if (!isOp && (v < -0x8000 || v > 0xFFFF || !Number.isInteger(v)))
+      warn.push("0x" + h(r.addr, 3) + ": Datenwort " + l[0] + " passt nicht in 16 Bit.");
+  }
+  let html = "<table class='lia-table'><tr><th>Adresse</th><th>Speicherinhalt</th><th>Hex</th><th>Zeile</th></tr>";
+  let last = -1;
+  for (const r of rows) {
+    if (last >= 0 && r.addr !== last + 1) html += "<tr><td>…</td><td></td><td></td><td></td></tr>";
+    const w = words[r.addr] || 0;
+    html += "<tr><td><code>0x" + h(r.addr, 3) + "</code></td><td><code>" + b(w) + "</code></td><td><code>" + h(w, 4)
+          + "</code></td><td><code>" + (r.label ? r.label + ": " : "") + r.text + "</code></td></tr>";
+    last = r.addr;
+  }
+  html += "</table>";
+  const prg = words.map(w => h(w, 4)).join("");
+  const memParam = "@1".trim();
+  const mem = /^[0-9a-fA-F]+$/.test(memParam) ? memParam : h(Math.max(0, last - 12), 3);
+  const url = SIM + "#prg=" + prg + "&mem=" + mem + "&tpf=" + ("@2".trim() || "100") + "&run=1";
+  html += "<iframe src='" + url + "' style='width: 100%; aspect-ratio: 1160 / 925; border: 1px solid #ccc;'></iframe>";
+  html += "<p><a href='" + url + "' target='_blank'>Simulator in eigenem Fenster öffnen</a></p>";
+  document.getElementById("asm_@0").innerHTML = html;
+  for (const w of warn) console.warn(w);
+  console.log("Übersetzt: " + rows.length + " Speicherworte, Simulator unten gestartet. Speicherausschnitt ab 0x" + mem + " = Zeile " + parseInt(mem, 16) + ".");
+  return "LIA: stop";
+})()
+</script>
+
+<div id="asm_@0"></div>
+@end
 -->
 
 [![LiaScript](https://raw.githubusercontent.com/LiaScript/LiaScript/master/badges/course.svg)](https://liascript.github.io/course/?https://raw.githubusercontent.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/master/11_Modell_CPU.md#1)
@@ -175,7 +261,7 @@ Welche Befehle soll unser Modellrechner nativ umsetzen können? Wir gehen von ei
 | 0011   | JSR      | addr    | (Jump to Subroutine) Unterprogrammsprung: Der Programmzähler, also die Adresse des folgenden Befehls, wird nach A kopiert, dann wird `addr` in den Programmzähler geladen.   |
 | 0100   | SWR      |         | (Switch Register) Der Zustand der 16 Schalter an der Frontplatte wird nach A geladen.                                                                                        |
 | 0101   | RAL      |         | (Rotate A Left) A wird um eine Stelle zyklisch nach links rotiert: Bit $A_{15}$ wandert nach $A_0$.                                                                           |
-| 0110   | INP      |         | (Input) Ein Wort von einem Eingabegerät wird nach A geladen. Im Simulator nicht umgesetzt.                                                                                   |
+| 0110   | –        |         | frei. Eingaben liest der Modellrechner nur über die Schalter (`SWR`); ein Eingabegerät, das meldet, wann neue Daten bereitstehen, hat er nicht. Den freien Opcode nutzt Hausaufgabe 4. |
 | 0111   | OUT      |         | (Output) A wird in das Ausgaberegister kopiert, z. B. auf eine Lampenreihe.                                                                                                  |
 | 1000   | NOT      |         | A wird bitweise invertiert (Einerkomplement).                                                                                                                                |
 | 1001   | LDA      | addr    | (Load A) $A \leftarrow M[addr]$                                                                                                                                              |
@@ -279,9 +365,50 @@ TMP startet bei $15 - 3 = 12$. Die Schleife rotiert bei TMP = 12, 11, …, 0, da
 
 > [!TIP] Ausprobieren
 >
-> Der [Simulator des Modellrechners](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=201000000000000000000000000000000000000000000000000000000000000090818000B082B084A08390805000A08090828000B082B083A083101F20150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000D000500010000000F&mem=7e) (Fabian Bär) ist mit diesem Programm geladen. An Adresse 0 steht `JMP 0x010`, der Simulator beginnt dort. Setzen Sie den Haken bei „autoclock“ und schieben Sie den Regler „Takte pro Bild“ nach rechts. Der Speicherausschnitt rechts zeigt die Adressen dezimal: `0x080` ist Zeile 128.
+> Unten steht dasselbe Programm in der Schreibweise des Assemblers von Fabian Bär. Ein Klick auf „Ausführen“ übersetzt es, zeigt den Speicherinhalt wie in der Tabelle oben und lädt ihn in den Simulator des Modellrechners, der sofort losläuft. An Adresse 0 steht `JMP START`, denn der Simulator beginnt bei 0. Der Speicherausschnitt rechts zeigt die Adressen **dezimal**: `0x080` ist Zeile 128.
 >
-> In einer früheren Fassung dieser Folie stand als Konstante 16 statt 15. Laden Sie [diese Fassung](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=201000000000000000000000000000000000000000000000000000000000000090818000B082B084A08390805000A08090828000B082B083A083101F20150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000D0005000100000010&mem=7e) und vergleichen Sie das Ergebnis in Zeile 128.
+> In einer früheren Fassung dieser Folie stand als Konstante 16 statt 15. Ändern Sie die Zeile `K15: 15` in `K15: 16`, führen Sie das Programm erneut aus und vergleichen Sie das Ergebnis in Zeile 128.
+
+```asm
+0:     JMP START
+@ Programm ab 0x010
+0x010:
+START: LDA AR
+       NOT
+       ADD EINS
+       ADD K15
+       STA TMP
+NEXT:  LDA D
+       RAL
+       STA D
+       LDA EINS
+       NOT
+       ADD EINS
+       ADD TMP
+       STA TMP
+       JMA DONE
+       JMP NEXT
+DONE:  HLT
+@ Daten ab 0x080
+0x080:
+D:     13
+AR:    5
+EINS:  1
+TMP:   0
+K15:   15
+```
+@assembler
+
+> [!NOTE] Schreibweise des Assemblers
+>
+> + Eine Zeile enthält einen Befehl (`LDA AR`, `NOT`) oder ein Datenwort (`13`). Groß- und Kleinschreibung ist bei Befehlen egal.
+> + `NAME:` am Zeilenanfang ist eine **Sprungmarke**; sie steht für die Adresse dieser Zeile. Bei Marken zählt die Schreibweise: `AR` und `ar` sind verschieden. Eine Marke darf auch als Datenwort stehen, dann wird ihre Adresse gespeichert.
+> + `0x080:` allein legt die Adresse der folgenden Zeilen fest.
+> + **Zahlen ohne Präfix sind dezimal**: `LDA 80` meint Adresse 80 = `0x050`. Hexadezimal mit `0x`, binär mit `0b`. Negative Zahlen werden im 16-Bit-Zweierkomplement abgelegt: `-10` ergibt `FFF6`.
+> + Adressen haben 12 Bit, Datenworte 16 Bit. Was nicht passt, schneidet der Assembler ab; das Programmfeld warnt dann.
+> + Kommentare beginnen mit `@ ` oder `;`.
+>
+> Mehr steht unter [Beispiele](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/beispiele.html), auch Makros.
 
 **Was steht nach dem Lauf mit der Konstante 16 an Adresse `0x080`?**
 
@@ -327,7 +454,23 @@ stop();            // Befehl HLT
 | `0x081` | `1111 1111 1111 0110` | `VAR:  -10     `<!-- style="white-space: pre;"-->   | var = −10 im 16-Bit-Zweierkomplement           |
 | `0x082` | `0000 0000 0000 0001` | `EINS: 1       `<!-- style="white-space: pre;"-->   | Konstante 1                                    |
 
-Das `if` wird zu einem bedingten Sprung **über** den Else-Zweig. Der Rechner kennt nur „springe, wenn negativ“, deshalb steht der Then-Zweig hinter dem Sprungziel. Im [Simulator](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computer/index.html#prg=2010000000000000000000000000000000000000000000000000000000000000908110130000B082A081700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFF60001&mem=7e) zeigt das Ausgaberegister nach dem Lauf `1111 1111 1111 0111`, also −9.
+Das `if` wird zu einem bedingten Sprung. Der Rechner kennt nur „springe, wenn negativ“: Ist `var` negativ, springt `JMA` zum Then-Zweig hinter dem Sprungziel; sonst läuft das Programm weiter zum `HLT` direkt dahinter. Nach dem Lauf zeigt das Ausgaberegister `1111 1111 1111 0111`, also −9. Was passiert mit `VAR: 10`?
+
+```asm
+0:     JMP 0x010
+0x010:
+       LDA VAR
+       JMA IF
+       HLT
+IF:    ADD EINS
+       STA VAR
+       OUT
+       HLT
+0x081:
+VAR:   -10
+EINS:  1
+```
+@assembler
 
 </section>
 
@@ -343,7 +486,7 @@ Das `if` wird zu einem bedingten Sprung **über** den Else-Zweig. Der Rechner ke
 
 Die Elemente des Rechners lassen sich wie in VL 10 in vier Gruppen einteilen: Speicher, Rechenwerk, Steuerwerk und Ein-/Ausgabe.
 
-Fabian Bär hat als Student eine Sammlung von [Simulationen](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/) gebaut, die das Zusammenspiel der Komponenten zeigt: Speicher, Rechenwerk, den Rechner zum Takten von Hand und mit Mikroprogramm sowie einen [Assembler](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/index.html), der Programme in der Schreibweise von oben übersetzt und direkt im Rechner öffnet.
+Fabian Bär hat als Student eine Sammlung von [Simulationen](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/) gebaut, die das Zusammenspiel der Komponenten zeigt: Speicher, Rechenwerk, den Rechner zum Takten von Hand und mit Mikroprogramm sowie einen [Assembler](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/index.html). Der Assembler steckt auch hinter den Programmfeldern in dieser Vorlesung.
 
 ### Speicherbezogene Komponente
 
@@ -515,7 +658,32 @@ Der Prozessor lädt einen neuen Befehl aus dem MBR in das Instruktionsregister. 
 3. Der **Programmzähler** wird beim Unterprogrammsprung `JSR` nach A kopiert. Einen Rücksprungbefehl gibt es nicht: Das Unterprogramm muss die Adresse aus A sichern und am Ende selbst zurückspringen. Wie das ohne Stack geht, ist eine Knobelaufgabe in den Hausaufgaben; der ATmega328P löst es mit `call`, `ret` und einem Stack (VL 14).
 4. Das **Run-Flip-Flop** wird durch den Befehl `HLT` auf H (Halt) gesetzt. Zurück auf R (Run) setzt es nur ein Knopf an der Frontplatte.
 
-[Simulator des Modellrechners zum Takten von Hand](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computermanuell/index.html)
+> [!TIP] Ausprobieren
+>
+> Im folgenden Simulator übernehmen **Sie** die Rolle des Steuerwerks. Jedes kleine Kästchen an einem Pfeil ist ein Steuersignal; der Name daneben ist derselbe wie später im Mikroprogramm.
+>
+> + `…Out` schaltet ein Register **auf den Bus**, `…In` lässt ein Register den Wert **vom Bus übernehmen**. Mehr ist ein Steuersignal nicht: ein Freigabeeingang an einem Register oder Bustreiber.
+> + Ein **Takt** ist der Haken bei „clock“: Beim Setzen (steigende Flanke) übernehmen alle Register mit gesetztem `…In` den Buswert. Danach den Haken wieder entfernen.
+> + Ab Adresse `0x010` steht `LDA 0x014`, `ADD 0x015`, `STA 0x016`, `HLT` mit den Daten 11 und 31; der PC steht auf `0x010` (die Speicheranzeige zählt dezimal: Zeile 16).
+>
+> Holen Sie den ersten Befehl: zuerst $MAR \leftarrow PC$, dann $MBR \leftarrow M[MAR]$ und $PC \leftarrow PC + 1$, dann $IR \leftarrow MBR$. Steht `LDA` im Befehlsregister, ist die Holphase geschafft.
+
+@simulator(computermanuell/index.html#prg=00000000000000000000000000000000000000000000000000000000000000009014b015a0160000000b001f0000&mem=10&pc=10)
+
+[Simulator zum Takten von Hand in eigenem Fenster](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/computermanuell/index.html#prg=00000000000000000000000000000000000000000000000000000000000000009014b015a0160000000b001f0000&mem=10&pc=10)
+
+**Welche Steuersignale braucht der erste Schritt $MAR \leftarrow PC$?**
+
+[[X]] `pcOut`
+[[ ]] `pcIn`
+[[X]] `marIn`
+[[ ]] `mbrOut`
+[[ ]] `memRead`
+***************************************************************
+
+Der PC muss seinen Wert auf den Bus legen (`pcOut`), das MAR muss ihn übernehmen (`marIn`), dann ein Takt. Danach: `memRead` und `pcInc` mit einem Takt ($MBR \leftarrow M[MAR]$, $PC \leftarrow PC + 1$), dann `mbrOut` und `irIn` mit einem Takt ($IR \leftarrow MBR$). Signale nach jedem Takt wieder abwählen, sonst wirken sie beim nächsten Takt weiter. Genau diese drei Schritte führt das Mikroprogramm des Simulators als Fetch0 bis Fetch2 aus.
+
+***************************************************************
 
 ## Beschreibung der prozessorinternen Vorgänge
 
@@ -613,7 +781,7 @@ Die hier verwendete Register-Transfer-Sprache (RTL, Register Transfer Language) 
 
 Jeder Befehl beginnt mit einer **Holphase** (F, Fetch) aus den acht Taktschritten CP1 bis CP8. Die ersten vier sind für alle Befehle gleich: Speicher lesen, warten, PC erhöhen, Befehl ins IR. In CP5 und CP6 arbeitet der Dekodierer.
 
-Einige Befehle brauchen weder einen zweiten Operanden noch die ALU. Sie sind am Ende der Holphase fertig: `HLT`, `NOP`, `SWR`, `INP`, `OUT` und die Sprünge `JMP`, `JMA` und `JSR`. In ihrem letzten Taktschritt CP8 wird die Adresse des nächsten Befehls ins MAR geladen und so der nächste Speicherzyklus vorbereitet. Bei `HLT`, `NOP`, `SWR`, `INP` und `OUT` ist das der schon erhöhte PC, bei einem Sprung das Sprungziel aus $IR_{11-0}$.
+Einige Befehle brauchen weder einen zweiten Operanden noch die ALU. Sie sind am Ende der Holphase fertig: `HLT`, `NOP`, `SWR`, `OUT` und die Sprünge `JMP`, `JMA` und `JSR`. In ihrem letzten Taktschritt CP8 wird die Adresse des nächsten Befehls ins MAR geladen und so der nächste Speicherzyklus vorbereitet. Bei `HLT`, `NOP`, `SWR` und `OUT` ist das der schon erhöhte PC, bei einem Sprung das Sprungziel aus $IR_{11-0}$.
 
 Alle anderen Befehle setzen in CP8 das State-Flip-Flop auf E (Execute). Braucht der Befehl einen Operanden aus dem Speicher, wird außerdem das Adressfeld $IR_{11-0}$ ins MAR geladen. In der **Ausführungsphase** (E, Execute, blau) folgen wieder acht Taktschritte mit den Rechen-, Lade- und Speicherbefehlen. Am Ende stellt CP8 das State-Flip-Flop zurück auf F und lädt den PC ins MAR.
 
@@ -638,7 +806,6 @@ Ab CP7 hängt alles vom Befehl ab. Die blau markierten Spalten gehören zur Ausf
 | `JSR` 0011 | $A \leftarrow PC$ | $PC \leftarrow IR_{11-0}, MAR \leftarrow IR_{11-0}$ |  |  |  |  |  |  |
 | `SWR` 0100 | $A \leftarrow SWR$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
 | `RAL` 0101 | $Z \leftarrow A$ | $SF \leftarrow E$ |  | $A \leftarrow Z^*$ |  |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
-| `INP` 0110 | $A \leftarrow IN$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
 | `OUT` 0111 | $OUT \leftarrow A$ | $MAR \leftarrow PC$ |  |  |  |  |  |  |
 | `NOT` 1000 | $Z \leftarrow A$ | $SF \leftarrow E$ |  | $A \leftarrow \overline{Z}$ |  |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
 | `LDA` 1001 |  | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  | $A \leftarrow MBR$ |  |  | $MAR \leftarrow PC, SF \leftarrow F$ |
@@ -649,7 +816,7 @@ Ab CP7 hängt alles vom Befehl ab. Die blau markierten Spalten gehören zur Ausf
 | `IOR` 1110 | $Z \leftarrow A$ | $SF \leftarrow E, MAR \leftarrow IR_{11-0}$ | $MBR \leftarrow M[MAR]$ |  |  |  | $A \leftarrow MBR \lor Z$ | $MAR \leftarrow PC, SF \leftarrow F$ |
 | `NOP` 1111 |  | $MAR \leftarrow PC$ |  |  |  |  |  |  |
 
-Schreibweise: $Z^*$ ist Z um eine Stelle zyklisch nach links rotiert, $\overline{Z}$ das bitweise Komplement. $\oplus$, $\land$ und $\lor$ sind bitweises XOR, UND und ODER, $Sum$ die Addition. $IN$ und $OUT$ sind Ein- und Ausgaberegister.
+Schreibweise: $Z^*$ ist Z um eine Stelle zyklisch nach links rotiert, $\overline{Z}$ das bitweise Komplement. $\oplus$, $\land$ und $\lor$ sind bitweises XOR, UND und ODER, $Sum$ die Addition. $SWR$ ist das Schalterregister, $OUT$ das Ausgaberegister.
 
 Lesebeispiel `ADD 0x082`: In der Holphase landet der Befehl im IR (CP1–CP4), A wird nach Z gerettet (CP7), und in CP8 geht die Adresse `0x082` ins MAR. In der Ausführungsphase liest der Speicher den Operanden ins MBR (CP1), und in CP7 schreibt die ALU $Z + MBR$ nach A. Zusammen sind das $2 \cdot 8 = 16$ Taktschritte für eine Addition.
 
@@ -721,7 +888,7 @@ Jsr2 --> Fetch1
          +--+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+--+
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-           HLT JMA JMP JSR SWR RAL INP OUT NOT LDA STA ADD XOR AND IOR NOP
+           HLT JMA JMP JSR SWR RAL (-) OUT NOT LDA STA ADD XOR AND IOR NOP
             |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
             V   V   V   V   V   V   V   V   V   V   V   V   V   V   V   V
          +-----------------------------------------------------------------+  Steuersignale:
@@ -807,7 +974,7 @@ Die folgende Abbildung zeigt den Aufbau der Kontrolleinheit. Die wesentlichen Ko
 Benutzer                             +--+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+--+
 Eingaben    +---+                       |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
    HLT----->| OR|<-----------------+    |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
-   RUN----+ +-+-+                  |   HLT JMA JMP JSR SWR RAL INP OUT NOT LDA STA ADD XOR AND IOR NOP
+   RUN----+ +-+-+                  |   HLT JMA JMP JSR SWR RAL (-) OUT NOT LDA STA ADD XOR AND IOR NOP
           |   |                    |    |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |
           V   V     Status FF      |    V   V   V   V   V   V   V   V   V   V   V   V   V   V   V   V
         +-------+  +---+ +---+     | ++----------------------------------------------------------------+  Steuersignale:
@@ -1069,6 +1236,49 @@ Folgeadresse 05 plus Opcode 1 ergibt 06. In 06 steht nur der Sprung zum Mikropro
 </section>
 
 
+### Das Mikroprogramm des Simulators
+
+Der Simulator von Fabian Bär ist mikroprogrammiert. Sein Mikroprogrammspeicher steht im Quelltext in [`controlsignals.js`](https://github.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/blob/master/programs/computer/controlsignals.js): eine Zeile pro Mikroinstruktion, mit den aktiven Steuersignalen, der Folgeadresse `next` und den Flags `c` und `s` wie oben. Der Aufbau ähnelt dem Speicherauszug oben: Die Holphase belegt die Mikroadressen 0 bis 3, in 3 ist `c` gesetzt, und es geht bei $4 + \text{Opcode}$ weiter. Die Unterschiede zum Folienmodell stehen in der Tabelle unten.
+
+Das Mikroprogramm für `ADD` (Opcode 1011, also Mikroadresse $4 + 11 = 15$):
+
+<!-- data-type="none" -->
+| Mikroadresse | Name im Simulator | Steuersignale            | Transfer                               | next  |
+| ------------ | ----------------- | ------------------------ | -------------------------------------- | ----- |
+| 0            | Fetch0            | `pcOut`, `marIn`         | $MAR \leftarrow PC$                    | 1     |
+| 1            | Fetch1            | `memRead`, `pcInc`       | $MBR \leftarrow M[MAR], PC \leftarrow PC + 1$ | 2     |
+| 2            | Fetch2            | `mbrOut`, `irIn`         | $IR \leftarrow MBR$                    | 3     |
+| 3            | Fetch3            | `c`                      | Sprung nach $4 + IR_{15-12}$           | 4     |
+| 15           | add1              | `irOut`, `marIn`         | $MAR \leftarrow IR_{11-0}$             | 24    |
+| 24           | add2              | `aToZ`, `memRead`        | $Z \leftarrow A, MBR \leftarrow M[MAR]$ | 25    |
+| 25           | add3              | `mbrOut`, `aluOp = x+y`, `oToA` | $A \leftarrow Z + MBR$          | 0     |
+
+Im Simulator unten steht das Programm `LDA`, `ADD`, `STA`, `HLT`. Links oben zeigt er den Namen der Mikroinstruktion (z. B. `Fetch0`, `add2`), darunter im Feld „State“ die Mikroadresse **binär**: 15 = `00001111`, 24 = `00011000`, 25 = `00011001`. Die Flags `c` und `s` stehen rechts neben „Adress Magie“. Setzen und entfernen Sie den Haken bei „clock“ von Hand: Jeder Takt führt eine Mikroinstruktion aus. Oder setzen Sie „autoclock“; die Pause ist auf 1 s eingestellt.
+
+@simulator(computer/index.html#prg=9004b005a0060000000b001f0000&mem=0&dt=1000)
+
+**Wie viele Mikroschritte braucht `ADD` im Simulator, vom Holen bis zum Beginn des nächsten Befehls?**
+
+[[7]]
+***************************************************************
+
+Vier Schritte Holphase (0 bis 3) und drei Schritte Ausführung (15, 24, 25). Im Modell der Folien davor braucht `ADD` 16 Taktschritte, weil Hol- und Ausführungsphase dort immer 8 Schritte lang sind, auch wenn einige davon nichts tun. Ein Mikroprogramm braucht nur so viele Schritte, wie der Befehl Transfers hat: `NOP` ist im Simulator nach 5 Schritten fertig, `ADD` nach 7.
+
+***************************************************************
+
+Folienmodell und Simulator beschreiben denselben Rechner, setzen ihn aber unterschiedlich um:
+
+<!-- data-type="none" -->
+| | Folienmodell (CP1 bis CP8) | Simulator (Mikroprogramm) |
+| --- | --- | --- |
+| Schritte je Befehl | Hol- und Ausführungsphase je 8 Taktschritte, auch wenn einige nichts tun | eine Mikroinstruktion je Takt, nur so viele wie nötig: `NOP` 5, `ADD` 7 |
+| $MAR \leftarrow PC$ | in CP8 des vorigen Befehls | erster Schritt der Holphase (Fetch0) |
+| Speicherzugriff | mit Wartetakten (Lese- und Schreibzyklus) | Speicher liefert im selben Takt |
+| Prolog im Mikroprogrammspeicher | 5 Worte (00 bis 04), `c` in 04 | 4 Worte (0 bis 3), `c` in 3 |
+| Mikroadresse $4 + \text{Opcode}$ | springt nur zum Mikroprogramm des Befehls | führt schon den ersten Schritt aus (`add1`: $MAR \leftarrow IR_{11-0}$) |
+| `JMA` | springt in den Code von `JMP` | wiederholt die Signale von `JMP` (`jma3n`) |
+| `HLT` | Run-Flip-Flop auf H, der Takt steht | Mikroprogramm kreist in Adresse 4, der Takt läuft weiter |
+
 ### Horizontale vs. vertikale Mikroprogrammierung
 
 + _Wie kann der Mikrocode optimiert werden?_ Zielkonflikt: Hardwarekosten gegen Geschwindigkeit und Flexibilität
@@ -1125,6 +1335,7 @@ Der Modellrechner braucht für eine Addition 16 Taktschritte. Der Controller auf
 | 16-Bit-Befehlswort: 4 Bit Opcode, 12 Bit Adresse           | 16-Bit-Befehlswort, z. B. `add r24, r22` = `0000 1111 1000 0110`: Opcode und zwei 5-Bit-Registernummern |
 | Steuerwerk festverdrahtet oder mikroprogrammiert           | festverdrahtet; die meisten Befehle brauchen einen Takt                                              |
 | `JSR` legt die Rücksprungadresse in A ab                   | `call` legt sie auf einen Stack, `ret` holt sie zurück (VL 14)                                      |
+| Eingabe nur über die Schalter an der Frontplatte (`SWR`)   | Eingänge sind Pins: `in r24, PINB` liest acht Pins; ob neue Daten da sind, prüft das Programm selbst (Polling) oder ein Interrupt meldet es (VL 14) |
 
 Was ein Compiler für den ATmega328P aus unserem C-Fragment macht, zeigt `avr-gcc -Os` (`var` ist hier eine globale Variable vom Typ `int16_t`, `PORTB` das Ausgaberegister von Port B):
 
@@ -1226,7 +1437,7 @@ Diese Punkte fassen zusammen, wie der Modellrechner einen Befehl nach dem andere
 
 ## Hausaufgaben
 
-Bis Weihnachten gibt es kein Übungsblatt mehr zu dieser Vorlesung. Teil A prüfen Sie direkt hier, Teil B ist zum Knobeln über die Feiertage; den Assembler und den Simulator finden Sie oben verlinkt.
+Bis Weihnachten gibt es kein Übungsblatt mehr zu dieser Vorlesung. Teil A prüfen Sie direkt hier, Teil B ist zum Knobeln über die Feiertage; Aufgabe 5 können Sie direkt hier ausführen.
 
 **Teil A – mit Selbstkontrolle**
 
@@ -1267,14 +1478,26 @@ In CP3 wird der PC für alle Befehle um 1 erhöht und zeigt dann auf den Befehl 
 **Aufgabe 4: Subtraktion**
 
 1. Schreiben Sie ein Programm für den Modellrechner, das $M[\texttt{0x080}] - M[\texttt{0x081}]$ berechnet und das Ergebnis an `0x082` ablegt. Tipp: $x - y = x + \overline{y} + 1$ (VL 09).
-2. Ein neuer Befehl `SUB addr` soll $A \leftarrow A - M[addr]$ in einem Befehl ausführen. Er bekommt den Opcode 0110 von `INP`. Beschreiben Sie Holphase und Ausführungsphase in Register-Transfer-Sprache wie bei `ADD`. Welche Operation muss die ALU dafür zusätzlich können?
+2. Ein neuer Befehl `SUB addr` soll $A \leftarrow A - M[addr]$ in einem Befehl ausführen. Er bekommt den freien Opcode 0110. Beschreiben Sie Holphase und Ausführungsphase in Register-Transfer-Sprache wie bei `ADD`. Welche Operation muss die ALU dafür zusätzlich können? (Diese Teilaufgabe ist auf Papier; der Simulator kennt `SUB` nicht.)
 
 **Aufgabe 5: Summe der Zahlen 0 bis 9**
 
-Schreiben Sie ein Programm, das die Zahlen 0 bis 9 an die Adressen `0x090` bis `0x099` schreibt und anschließend ihre Summe bildet. Prüfen Sie es im [Assembler](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/index.html), der das Programm direkt im Simulator öffnet.
+Schreiben Sie ein Programm, das die Zahlen 0 bis 9 an die Adressen `0x090` bis `0x099` schreibt und anschließend ihre Summe bildet. Schreiben Sie es direkt in das Feld unten und führen Sie es aus.
 
-Tipp: Der Modellrechner kennt keine Adresse in einem Register (indirekte Adressierung). Um nacheinander an `0x090`, `0x091`, … zu schreiben, muss das Programm seinen eigenen `STA`-Befehl ändern: das Befehlswort laden, 1 addieren und zurückschreiben. Befehle sind auch nur Daten (VL 10). Das letzte Beispiel unter [Beispiele](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/beispiele.html) zeigt die Technik.
+Tipp: Der Modellrechner kennt keine Adresse in einem Register (indirekte Adressierung). Um nacheinander an `0x090`, `0x091`, … zu schreiben, muss das Programm seinen eigenen `STA`-Befehl ändern: das Befehlswort laden, 1 addieren und zurückschreiben. Befehle sind auch nur Daten (VL 10). Das letzte Beispiel unter [Beispiele](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/programs/assembler/beispiele.html) zeigt die Technik. Die Schleife beenden Sie wie beim Rechtsshift: einen Zähler herunterzählen und mit `JMA` aussteigen, sobald er negativ wird. Der Speicherausschnitt des Simulators beginnt bei `0x090` (Zeile 144).
+
+```asm
+@ Ihr Programm
+0:     JMP START
+0x010:
+START: HLT
+@ Daten
+0x080:
+NULL:  0
+EINS:  1
+```
+@assembler.mit(090,100)
 
 ## Nächste Vorlesung
 
-Am **Mittwoch, 06.01.**, sehen wir uns den echten Rechner an: den ATmega328P auf dem Arduino Uno. Wir vergleichen Mikroprozessor und Mikrocontroller und lernen Speicher, Taktgenerator, Reset und die digitalen Ein- und Ausgänge kennen. Die zweistufige Pipeline aus dem Ausblick begegnet uns dort wieder. In den praktischen Übungen ab Januar programmieren Sie den Controller dann selbst.
+Am **Mittwoch, 06.01.**, schließen wir den Modellrechner ab und gehen zum echten Rechner über: Mikroprogramme, der Vergleich mit dem ATmega328P und die Pipeline führen direkt zum ATmega328P auf dem Arduino Uno. Dort lernen wir Mikroprozessor und Mikrocontroller zu unterscheiden und sehen uns Speicher, Taktgenerator und Reset an. Damit sind Sie für die erste praktische Übung ab 11.01. vorbereitet, in der Sie den Uno in Betrieb nehmen.

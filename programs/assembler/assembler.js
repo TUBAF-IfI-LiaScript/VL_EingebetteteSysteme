@@ -5,7 +5,7 @@ const OPCODES = [
     "JSR",//0011
     "SWR",//0100
     "RAL",//0101
-    "INP",//0110
+    "---",//0110 frei (INP gestrichen)
     "OUT",//0111
     "NOT",//1000
     "LDA",//1001
