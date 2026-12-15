@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.1
+version:  0.1.2
 language: de
 narrator: Deutsch Female
 
@@ -655,7 +655,7 @@ Der Prozessor lädt einen neuen Befehl aus dem MBR in das Instruktionsregister. 
 
 1. Der **Akkumulator** (Register A) ist das einzige allgemeine Register. Alle arithmetischen und logischen Befehle arbeiten auf ihm.
 2. Das **Schalterregister** (SWR, Switch Register) besteht aus 16 Schaltern an der Frontplatte. Sie werden von Hand gesetzt, `SWR` liest sie nach A. Ausgegeben wird mit `OUT` über das Ausgaberegister.
-3. Der **Programmzähler** wird beim Unterprogrammsprung `JSR` nach A kopiert. Einen Rücksprungbefehl gibt es nicht: Das Unterprogramm muss die Adresse aus A sichern und am Ende selbst zurückspringen. Wie das ohne Stack geht, ist eine Knobelaufgabe in den Hausaufgaben; der ATmega328P löst es mit `call`, `ret` und einem Stack (VL 14).
+3. Der **Programmzähler** wird beim Unterprogrammsprung `JSR` nach A kopiert. Einen Rücksprungbefehl gibt es nicht: Das Unterprogramm muss die Adresse aus A sichern und am Ende selbst zurückspringen. Wie das ohne Stack geht, zeigt Aufgabe 7 der Übung 4. Der ATmega328P löst es mit `call`, `ret` und einem Stack; wie ein Stack funktioniert, recherchieren Sie in derselben Aufgabe.
 4. Das **Run-Flip-Flop** wird durch den Befehl `HLT` auf H (Halt) gesetzt. Zurück auf R (Run) setzt es nur ein Knopf an der Frontplatte.
 
 > [!TIP] Ausprobieren
@@ -1334,7 +1334,7 @@ Der Modellrechner braucht für eine Addition 16 Taktschritte. Der Controller auf
 | Fetch und Execute nacheinander, je 8 Taktschritte          | Holen des nächsten Befehls **während** der aktuelle ausgeführt wird: zweistufige Pipeline           |
 | 16-Bit-Befehlswort: 4 Bit Opcode, 12 Bit Adresse           | 16-Bit-Befehlswort, z. B. `add r24, r22` = `0000 1111 1000 0110`: Opcode und zwei 5-Bit-Registernummern |
 | Steuerwerk festverdrahtet oder mikroprogrammiert           | festverdrahtet; die meisten Befehle brauchen einen Takt                                              |
-| `JSR` legt die Rücksprungadresse in A ab                   | `call` legt sie auf einen Stack, `ret` holt sie zurück (VL 14)                                      |
+| `JSR` legt die Rücksprungadresse in A ab                   | `call` legt sie auf einen Stack, `ret` holt sie zurück (Übung 4, Aufgabe 7)                         |
 | Eingabe nur über die Schalter an der Frontplatte (`SWR`)   | Eingänge sind Pins: `in r24, PINB` liest acht Pins; ob neue Daten da sind, prüft das Programm selbst (Polling) oder ein Interrupt meldet es (VL 14) |
 
 Was ein Compiler für den ATmega328P aus unserem C-Fragment macht, zeigt `avr-gcc -Os` (`var` ist hier eine globale Variable vom Typ `int16_t`, `PORTB` das Ausgaberegister von Port B):

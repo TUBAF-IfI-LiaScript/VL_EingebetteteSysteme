@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.41] - 2026-12-15
+
+### Changed
+- **11_Modell_CPU (0.1.2):** Der Stack wird in der Vorlesung nicht behandelt. Die Verweise „Stack (VL 14)“ in „Und jetzt alles zusammen“ und im ATmega-Vergleich zeigen jetzt auf Übung 4, Aufgabe 7 (Unterprogramm ohne Stack, Recherche zum Stack). Damit entfällt auch der Verweis auf eine Knobelaufgabe zu `JSR` in den Hausaufgaben, die es dort nicht gab.
+
 ## [0.7.40] - 2026-12-11
 
 ### Added
