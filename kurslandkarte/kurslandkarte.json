@@ -593,7 +593,11 @@
     "Ausblick: Pipeline",
     "Was Sie heute mitnehmen",
     "Hausaufgaben",
-    "Nächste Vorlesung"
+    "Nächste Vorlesung",
+    "Anhang: Simulator und Assembler von Fabian Bär",
+    "Programm 1: Rechtsshift",
+    "Programm 2: C-Fragment",
+    "Schreibweise des Assemblers"
    ]
   },
   {
@@ -2148,7 +2152,7 @@
    "abschnitt": 15,
    "ebene": 2,
    "code": false,
-   "erklaerung": "Ein 3-Bit-Zähler mit 3-zu-8-Dekoder teilt jede Phase in die Taktschritte CP1 bis CP8, in denen jeweils bestimmte Registertransfers stattfinden.",
+   "erklaerung": "Ein 3-Bit-Zähler mit 3-zu-8-Dekoder teilt jede Phase in die Taktschritte CP0 bis CP7, in denen jeweils bestimmte Registertransfers stattfinden.",
    "fehlvorstellung": null
   },
   {

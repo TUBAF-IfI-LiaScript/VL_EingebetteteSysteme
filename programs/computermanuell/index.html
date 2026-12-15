@@ -295,6 +295,7 @@ onload = function() {
     const pcStart = parseInt(params.get("pc") || "", 16);
     if (!isNaN(pcStart)) pc.valueNode.set(bitsDatatype.parseFromUInt(pcStart, arc));
     labelSignals();
+    addControls(480, 4);
     
     window.setInterval(function() {
         world.tick();

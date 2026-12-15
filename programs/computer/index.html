@@ -357,6 +357,7 @@ onload = function() {
     if (!isNaN(dt)) document.getElementById("deltaTime").value = Math.max(1, Math.min(1000, dt));
     intervl();
     labelSignals();
+    addControls(480, 4);
     if (params.get("run") === "1") {
         const cb = document.querySelector("#autoClkEnable input");
         if (cb && !cb.checked) cb.click();

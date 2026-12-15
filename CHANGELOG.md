@@ -2,6 +2,28 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.42] - 2026-12-15
+
+### Changed
+- **11_Modell_CPU (0.1.3):** Folientext und Sprechertext ausbalanciert. Bisher standen 151 Wörter Sprechertext in 4 Blöcken gegen lange Erklärungen auf den Folien. Jetzt hat jede Folie mindestens einen Sprecherblock (rund 2600 Wörter). Überleitungen, Begründungen und das Durchgehen von Tabellen und Bildern (Wortbreite, Hilfsregister Z, MAR/MBR, Lesebeispiel `ADD`, Taktvorgabe, Mikroprogramm-Layout, Diskussion, Pipeline) stehen jetzt dort. Auf den Folien bleiben Kernaussagen, Tabellen, Bilder, Aufgaben, Merke-Kästen und Quizze. Liste „Mikroprogramme: Motivation“ sprachlich repariert. Flussdiagramm (PlantUML-Aktivitätsdiagramm) zum Rechtsshift: Zähler berechnen, rotieren, herunterzählen, `JMA` als Schleifenende, je Kasten die zugehörigen Befehle. Neuer Abschnitt „Anhang: Simulator und Assembler von Fabian Bär“: Überblick über alle Simulationen, Bedienung der Programmfelder, ausführbarer Rechtsshift (mit Aufgabe Konstante 16) und C-Fragment, Schreibweise des Assemblers. Die Programmfelder standen bisher beim Rechtsshift und beim C-Fragment, also bevor Register, Steuerwerk und Simulator eingeführt sind; dort stehen jetzt nur noch Programm und Quiz. Verweise auf den Anhang beim Handsimulator und in Hausaufgabe 5. Satz „kein Nachbau der PDP-8, Lehrmodell derselben Bauart“ im Sprechertext.
+
+### Added
+- **11_Modell_CPU (0.1.3):** Taktvorgabe als DigiSim-Schaltung (Wunsch aller Personas): Oszillator, UND mit RUN, 3-Bit-Zähler aus Register und „+1“ (VL 08), 3-zu-8-Dekodierer als Kasten aus VL 05, F/E-Flip-Flop als T-Flip-Flop mit Freigabe ($Q' = Q \oplus CP8$). Quiz: RUN während CP5 aus, danach weiter mit CP6. Hinweis, dass im echten Steuerwerk nicht auf jede Hol- eine Ausführungsphase folgt.
+- **11_Modell_CPU (0.1.3):** Fotos der PDP-8 im Ausgangspunkt (Computermuseum Stuttgart, Wolfgang Stief, CC BY 2.0 bzw. CC BY 4.0, Wikimedia Commons) mit Zuordnung der Frontplatte zum Modellrechner: PROGRAM COUNTER, MEMORY ADDRESS/BUFFER (MAR/MBR), ACCUMULATOR, SWITCH REGISTER, FETCH/EXECUTE, START/STOP (Run-Flip-Flop).
+
+- **11_Modell_CPU (0.1.3):** Taktschritte zählen ab 0: CP0 bis CP7 statt CP1 bis CP8, passend zum Zählerstand 0 bis 7 und den Dekoderausgängen y0 bis y7 (Text, Ablauftabellen, Automat, ditaa-Bilder, DigiSim-Lampen, Quizze, $C_6$ in den RTL-Beispielen). Bilder `EinZyklusBefehle.png` und `kombinatorik2–4.jpg` umbeschriftet, dabei `SRJ` → `JSR`. Kurslandkarte (Begriff 8-Phasen-Takt) angepasst. Ablauftabelle wieder im Aufbau des Vorjahres: Befehle waagerecht (16 Opcodes), alle 8 Taktschritte von Hol- und Ausführungsphase senkrecht, gemeinsame Transfers als verbundene Zellen; die getrennte Tabelle der Holphase entfällt.
+
+- **material/11_CPU/Handreichung.pdf:** neu erzeugt mit `material/11_CPU/erzeuge_handreichung.py`, das Befehls- und Ablauftabelle direkt aus `11_Modell_CPU.md` liest (HTML → PDF über Chrome, Formeln mit KaTeX). Vier Seiten wie bisher: Befehlssatz, Ablauftabelle CP0 bis CP7, Gatterbild der Holphase, Steuerwerk (`Steuerwerk.png`). Die alte Fassung (Bildschirmfotos von 2023) zeigte noch `INP`, CP1 bis CP8, `SRJ`/`CSA` am Dekoder und bei `JSR` in CP8 fälschlich $MAR \leftarrow PC$. `Handreichung.odt` und `TabelleDerBefhle.pdf` (Stand 2019, noch mit `N.A`, `SRJ`, `INP`) gelöscht.
+
+- **11_Modell_CPU (0.1.3):** Folie „Das Mikroprogramm des Simulators“ neu ausgerichtet: Vergleich mit dem Handsimulator (die grauen Kästchen setzt jetzt das Mikroprogramm), Aufgabe `Fetch0` bis `Fetch2` ablesen, Quiz „Welche Kästchen setzt `Fetch1`?“ statt „Wie viele Mikroschritte?“ (stand schon in der Tabelle); binäre Mikroadresse in den Sprechertext. Pipeline: Satz, dass die Zahlen über den Kästen die Zeit zählen und die Pipeline zwei Stufen hat.
+
+- **programs/computer, programs/computermanuell:** Knöpfe „Takt ▶“ (ein ganzer Taktimpuls statt Haken bei „clock“ setzen und wieder entfernen) und „↺ Neustart“ (lädt den Simulator mit dem Programm aus dem Link neu), `addControls()` in `stage.js`. Bedienhinweise in VL 11 angepasst.
+
+### Fixed
+- **11_Modell_CPU (0.1.3):** Mikroprogramm-Simulator ohne `dt=1000`: Mit 1 s Pause je Bild reagierte „clock“ erst nach Sekunden, „autoclock“ schaffte eine Mikroinstruktion in 8 s. Jetzt Standardtempo (etwa ein Schritt pro Sekunde mit „autoclock“).
+- **11_Modell_CPU (0.1.3):** Bild des Steuerwerks (ascii): Rest `cF41` einer ditaa-Farbangabe entfernt, „RAL“ wurde durch das `A` über der Leitung zur Pfeilspitze, „...“ wurden zu Strichen.
+- **programs/stage.js:** Simulatoren als eigene Seite geöffnet werden nicht mehr über 100 % vergrößert (auf Full-HD wurde z. B. der Speicher-Simulator 2,1-fach gezeichnet) und stehen waagerecht zentriert. Im iframe der Vorlesung füllen sie weiter den Rahmen.
+
 ## [0.7.41] - 2026-12-15
 
 ### Changed
