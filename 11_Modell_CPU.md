@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.3
+version:  0.1.4
 language: de
 narrator: Deutsch Female
 
@@ -820,6 +820,8 @@ Die blau markierten Zeilen gehören zur Ausführungsphase.
 Schreibweise: $Z^*$ ist Z um eine Stelle zyklisch nach links rotiert, $\overline{Z}$ das bitweise Komplement. $\oplus$, $\land$ und $\lor$ sind bitweises XOR, UND und ODER, $Sum$ die Addition. $SWR$ ist das Schalterregister, $OUT$ das Ausgaberegister.
 
 Lesebeispiel `ADD 0x082`: $2 \cdot 8 = 16$ Taktschritte für eine Addition.
+
+Zum Ausdrucken steht die Tabelle vollständig auf einer Seite in der [Handreichung zur Modell-CPU (PDF)](https://tubaf-ifi-liascript.github.io/VL_EingebetteteSysteme/material/11_CPU/Handreichung.pdf), Seite 2, zusammen mit Befehlssatz, Holphase als Gatterbild und Steuerwerk.
 
     --{{0}}--
 Lesen wir die Zeile ADD gemeinsam. In der Holphase landet der Befehl im IR, in CP6 wird A nach Z gerettet, und in CP7 geht die Adresse 0x082 ins MAR. In der Ausführungsphase liest der Speicher in CP0 den Operanden ins MBR, und in CP6 schreibt die ALU Z plus MBR nach A. Sechzehn Taktschritte für eine Addition. Merken Sie sich diese Zahl für den Vergleich mit dem ATmega am Ende.

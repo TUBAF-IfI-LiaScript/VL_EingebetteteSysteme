@@ -4,6 +4,9 @@ Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert
 
 ## [0.7.43] - 2026-12-16
 
+### Changed
+- **11_Modell_CPU (0.1.4):** Unter der Ablauftabelle ein Link auf die Handreichung (`material/11_CPU/Handreichung.pdf`, Seite 2). Die Tabelle hat 17 Spalten und wird im PDF der Vorlesung nach der Spalte `0011` abgeschnitten; in der Handreichung steht sie vollständig auf einer Seite.
+
 ### Added
 - **Kurslandkarte:** VL 11 (Modell-CPU) freigegeben, druckbare Fassung `pdf/11_Modell_CPU.pdf` erzeugt und in der Karte verlinkt.
 
