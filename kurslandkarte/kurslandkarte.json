@@ -1,5 +1,5 @@
 {
- "stand": "15.12.2026",
+ "stand": "16.12.2026",
  "version": "0.5.2",
  "kurs": {
   "basis": "https://liascript.github.io/course/?https://raw.githubusercontent.com/TUBAF-IfI-LiaScript/VL_EingebetteteSysteme/master/",
@@ -559,10 +559,10 @@
    "wann": "KW 51 · 14.–18.12.",
    "wann_kurz": "KW 51",
    "leitfrage": "Wie arbeitet ein Prozessor ein Programm Befehl für Befehl ab?",
-   "freigegeben": false,
+   "freigegeben": true,
    "status": "ausgearbeitet",
    "block": 3,
-   "pdf": null,
+   "pdf": "../pdf/11_Modell_CPU.pdf",
    "anwendet": [],
    "abschnitte": [
     "Modell CPU",

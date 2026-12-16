@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.43] - 2026-12-16
+
+### Added
+- **Kurslandkarte:** VL 11 (Modell-CPU) freigegeben, druckbare Fassung `pdf/11_Modell_CPU.pdf` erzeugt und in der Karte verlinkt.
+
 ## [0.7.42] - 2026-12-15
 
 ### Changed
