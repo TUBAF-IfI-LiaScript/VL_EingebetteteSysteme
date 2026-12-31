@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.4
+version:  0.1.5
 language: de
 narrator: Deutsch Female
 
@@ -144,7 +144,7 @@ Beispiel 1: Wallplotter
 
 Beispiel 2: Autonome Schwimmplattform
 
-![Bild](./images/12_AVR_CPU/Schwimmroboter.jpg)<!-- style="width: 95%; max-width: 900px" -->[^1]
+![Schwimmroboter mit zwei blauen Rümpfen und Messaufbau auf einem See](./images/12_AVR_CPU/Schwimmroboter_2025.png "Schwimmroboter der TU Bergakademie Freiberg, 2025, eigenes Foto")<!-- style="width: 95%; max-width: 480px" -->
 
 <!--
 style="width: 70%; max-width: 720px; display: block; margin-left: auto; margin-right: auto;"
@@ -229,9 +229,11 @@ Das Werbematerial der vormaligen Firma AVR macht das anhand einer Grafik deutlic
 
 Den Tiny Controller hatten wir in seiner Architektur bereits gesehen. Schon ein Atmega32U4 bringt einen deutlich größeren Umfang an Peripherie mit.
 
-![Bild](./images/12_AVR_CPU/AtMega32U4.png "Architekturdarstellung des AVR AtMega32U4 [^megaAVR]")
+![Bild](./images/12_AVR_CPU/AtMega32U4.png "Architektur des ATmega32U4 (Farben ergänzt), Figure 2-1 [^ATmega32U4]")
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
+
+[^ATmega32U4]: © Microchip Technology Inc., ATmega16U4/ATmega32U4 Datasheet, Atmel-7766, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf)
 
 [^AtmelHandbuch]:
 
@@ -291,11 +293,11 @@ Das Gehäuse schützt den Mikrocontroller vor Umwelteinflüssen. Achten Sie bei 
 
 Für unseren Controller gibt das Handbuch einen zulässigen Temperaturbereich von -40°C to 85°C an. Dabei ist aber kein vollständig identisches Verhalten innerhalb dieses Spektrums zu erwarten. Vielmehr unterscheiden sich die Stromaufnahme und die Verlässlichkeit der Speicherelemente:
 
-_Reliability Qualification results show that the projected data retention failure rate is much less than 1 PPM over 20 years at 85°C or 100 years at 25°C_ ([Handbuch](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf), Seite 17)
+_Reliability Qualification results show that the projected data retention failure rate is much less than 1 PPM over 20 years at 85°C or 100 years at 25°C_ ([Handbuch](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf), Seite 17)
 
 ### Atmega328 Controller
 
-Das Datenblatt des Controllers findet sich unter anderem hinter folgendem [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf).
+Das Datenblatt des Controllers findet sich unter anderem hinter folgendem [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf).
 
 Die Namensgebung ergibt sich dabei aus der Speichergröße des verwendeten Typs:
 
@@ -335,11 +337,11 @@ Beschriebene Parameter:
   - One 16-bit Timer/Counter with Separate Prescaler, Compare Mode, and Capture Mode
   - ...
 
-![Bild](./images/12_AVR_CPU/PINBelegung.png "Pin Belegung AVR328, Seite 12 [^megaAVR]")<!-- style="width: 100%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/PINBelegung.png "Pinbelegung des ATmega328P, Figure 1-1, Seite 12 [^megaAVR]")<!-- style="width: 100%; max-width: 1000px" -->
 
 > Wir nehmen nun an, dass wir uns für den Controller entschieden haben, um ein Problem zu lösen ... wie kommen wir von einen Chip zu einem funktionsfähigen System?
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Inbetriebnahme
 
@@ -373,11 +375,11 @@ Beschriebene Parameter:
 
 ### Energieversorgung
 
-![Bild](./images/12_AVR_CPU/LowFrequency_Stromaufnahme.png "Stromaufnahme des Mikrocontrollers, Seite 597, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/LowFrequency_Stromaufnahme.png "Stromaufnahme des Mikrocontrollers, Figure 35-1, Seite 597 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-![Bild](./images/12_AVR_CPU/HighFrequency_Stromaufnahme.png "Stromaufnahme des Mikrocontrollers, Seite 597, [^megaAVR]")<!-- style="width: 65%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/HighFrequency_Stromaufnahme.png "Stromaufnahme des Mikrocontrollers (rote Markierung ergänzt), Figure 35-2, Seite 598 [^megaAVR]")<!-- style="width: 65%; max-width: 1000px" -->
 
-![Bild](./images/12_AVR_CPU/MaximaleStromaufnahme.png "Maximale Stromaufnahme des Mikrocontrollers, Seite 312, [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/MaximaleStromaufnahme.png "Maximale Stromaufnahme des Mikrocontrollers, Table 29-8, Seite 312 [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
 
 > **Aufgabe:** Zeichen Sie ein Diagramm das die maximale Taktfrequenz über der anliegenden Betriebsspannung zeigt.
 
@@ -394,7 +396,7 @@ In verschiedenen „Sleep“-Modi kann der Controllers im Hinblick auf:
 
 abgestimmt werden.
 
-![Bild](./images/12_AVR_CPU/SleepModes.png "Sleep Modes des Mikrocontrollers, Seite 47, [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/SleepModes.png "Sleep Modes des Mikrocontrollers, Table 10-1, Seite 48 [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
 
 **Idle Mode** Die CPU stoppt die Abarbeitung, aber die Timer, UART, ADC arbeiten aber weiter. Der Controller kann damit zum Beispiel auf ein Ereignis abwarten ohne selbst Energie zu verbrauchen, der Stromverbrauch sinkt auf ca. 0,04 mA. Aus diesem Modus kann jeder Interrupt die CPU wieder wecken.
 
@@ -406,11 +408,11 @@ abgestimmt werden.
 
 ************************************************************
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ### Taktgenerator
 
-![Bild](./images/12_AVR_CPU/Taktgenerierung.png "Taktsystem des Mikrocontrollers, Seite 36, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/Taktgenerierung.png "Taktsystem des Mikrocontrollers, Figure 9-1, Seite 36 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 !?[movie](https://www.youtube.com/watch?v=eYVOdlK15Og)<!--
 style = "width: 720px; height: 420px;"
@@ -423,7 +425,7 @@ style = "width: 720px; height: 420px;"
   - standardmäßig als Taktquelle vorkonfiguriert
   - Frequenzabweichung +/- (3-10) %
 
-![Bild](./images/12_AVR_CPU/RC_Oscillator.png "Genauigkeit des internen RC Taktes des Mikrocontrollers, Seite 312, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/RC_Oscillator.png "Genauigkeit des internen RC-Taktes, Table 29-9, Seite 313 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 + Schwingquarze (crystal oscillators)
 
@@ -434,11 +436,11 @@ style = "width: 720px; height: 420px;"
 + Externes Taktsignal
 
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ### Speicher
 
-![Bild](./images/12_AVR_CPU/AVR_core_Speicher.png "Architekturansicht des Controllers, Seite 18, [^megaAVR]")
+![Bild](./images/12_AVR_CPU/AVR_core_Speicher.png "Architekturansicht des Controllers (Farben ergänzt), Figure 7-1, Seite 18 [^megaAVR]")
 
 Bei der Analyse der Struktur des AVRs haben wir bisher 3 Arten von Speicher kennengelernt:
 
@@ -454,10 +456,13 @@ Bei der Analyse der Struktur des AVRs haben wir bisher 3 Arten von Speicher kenn
 
 **Flash-ROM** des AVRs werden die Programme abgelegt. Über das Programmierinterface werden die kompilierten Programme vom PC an den Controller übertragen und hier gespeichert. Die Adressierung erfolgt über den Programmcounter. Bei der Programmausführung wird der Flash-Speicher Wort für Wort (16 Bit Breite) ausgelesen. Hier können neben den eigentlichen Programminformationen aber auch Daten abgelegt werden. Es kann beliebig oft ausgelesen werden, aber theoretisch nur ~10.000 mal beschrieben werden.
 
-![Bild](./images/12_AVR_CPU/ProgrammSpeicher.png)<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/ProgrammSpeicher.png "Programmspeicher, ergänzt nach Figure 8-2, Seite 27 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-$$3FFF = 16383 Speicherstellen$$
-$$ 16383 \cdot 2Byte = 32766 Byte = 32KB = 2^{15} Bit$$
+Die höchste Adresse ist `0x3FFF` = 16383. Mit der Adresse 0 sind das $16384 = 2^{14}$ Speicherstellen zu je 16 Bit:
+
+$$16384 \cdot 2\,\text{Byte} = 32768\,\text{Byte} = 32\,\text{KB} = 2^{15}\,\text{Byte}$$
+
+Der Programmcounter des ATmega328P ist deshalb 14 Bit breit. Die Befehle `JMP` und `CALL` haben Platz für 22 Bit, weil die AVR-Architektur bis zu 8 MB Programmspeicher vorsieht.
 
 Das **EEPROM** ist ein nichtflüchtiger Speicher, der aus dem Programm heraus beschrieben und gelesen werden kann. Es kann beliebig oft gelesen und mindestens 100.000 mal beschrieben werden. In Mikrocontrollern wird dieser Speicher für das Hinterlegen von Nutzerparametern, Kalibrierdaten usw. genutzt.
 
@@ -469,7 +474,7 @@ Die **I/O Register** dienen der Konfiguration des Controllers bzw. der Interakti
 
 > **Merke** Die unterschiedlichen Speicherformen (RAM, GP Register, I/O Register) werden entsprechend der Idee des _Mapped Memory IO_ über einheitliche Befehle adressiert.
 
-![Bild](./images/12_AVR_CPU/Memory_Map.png "Speicherstruktur des Controllers, Seite 28, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/Memory_Map.png "Datenspeicher des Controllers, Figure 8-3, Seite 28 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 | getrennter Adressraum                                      | gemeinsamer Adressraum                                                     |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -479,13 +484,13 @@ Die **I/O Register** dienen der Konfiguration des Controllers bzw. der Interakti
 
 Der EEPROM ist nicht Bestandteil des _Mapped Memory IO_ Konzepts! Vielmehr existiert für diesen ein eigener Zugriffsmechanismus, der über die zugehörigen IO-Register realsiert wird.
 
-![Bild](./images/12_AVR_CPU/EEPROM.png "Speicherstruktur des Controllers, Seite 29, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/EEPROM.png "Datenspeicher und EEPROM, ergänzt nach Figure 8-3, Seite 28 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ### Reset-System
 
-![Bild](./images/12_AVR_CPU/ResetSystem.png "Resetsystem des Controllers, Seite 57, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/ResetSystem.png "Resetsystem des Controllers, Figure 11-1, Seite 57 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 Quellen für Reset
 
@@ -504,7 +509,7 @@ Quellen für Reset
 + Initialisieren des Stacks
 + Beginn der Programmabarbeitung
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ### Digitale Ein/Ausgaben
 
@@ -517,7 +522,7 @@ Schauen wir uns den grundsätzlichen Mechanismus noch mal an einem abstrahierten
 Wie ist das Ganze konkret am AVR umgesetzt?
 
 
-![Bild](./images/12_AVR_CPU/IO_ATmega.png "Speicherstruktur des Controllers, Seite 85, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Schaltung hinter einem Pin des ATmega328P](./images/12_AVR_CPU/IO_ATmega.png "General Digital I/O, Figure 14-2, Seite 85 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 <!-- data-type="none" -->
 | DDRx       | PORTx | Zustand des Pin            |
@@ -529,11 +534,11 @@ Wie ist das Ganze konkret am AVR umgesetzt?
 
 !?[Video Pull-Ups](https://www.youtube.com/watch?v=bDPdrWS-YUc&feature=emb_logo)
 
-Das Latch entkoppelt die Eingangsspannung und deren Erfassung, bewirkt aber eine Verzögerung. Im schlimmsten Fall beträgt diese 1.5 Clockzyklen im besten 1 Clockzyklus.
+Das Latch entkoppelt die Eingangsspannung und deren Erfassung, bewirkt aber eine Verzögerung. Im schlimmsten Fall beträgt diese 1½ Taktzyklen, im besten ½ Taktzyklus.
 
-![Bild](./images/12_AVR_CPU/ZeitverhaltenIO.png "Speicherstruktur des Controllers, Seite 86, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/12_AVR_CPU/ZeitverhaltenIO.png "Synchronisation beim Lesen eines Pins, Figure 14-3, Seite 86 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Integration in Schaltung
 
@@ -598,7 +603,7 @@ Die Grafik zeigt den Weg vom Quellcode zum ausführbaren Programm auf dem Mikroc
 
 ### Assembler
 
-Die Adressregister sind im Handbuch des Controllers aufgeführt [ab Seite 621](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+Die Adressregister sind im Handbuch des Controllers aufgeführt [ab Seite 621](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 Die Assemblerbefehle des AVR sind in der [AVR Instruction Set Summary](https://ww1.microchip.com/downloads/en/devicedoc/atmel-0856-avr-instruction-set-manual.pdf) beschrieben.
 

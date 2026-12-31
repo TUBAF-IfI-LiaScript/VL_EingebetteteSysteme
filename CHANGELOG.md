@@ -2,6 +2,16 @@
 
 Alle wesentlichen Änderungen an diesem Kurs werden in dieser Datei dokumentiert.
 
+## [0.7.45] - 2026-12-31
+
+### Fixed
+- **12_AVR_CPU (0.1.5):** Verzögerung beim Lesen eines Pins ½ bis 1½ Takte (bisher 1 bis 1,5), wie im Datenblatt und in VL 06. Quellenangabe zu Figure 14-2 vervollständigt, Bildtitel von Figure 14-3 berichtigt (bisher beide „Speicherstruktur des Controllers“).
+- **12_AVR_CPU (0.1.5), 13_ADC (0.0.11), 14_TimerUndInterrupts (0.0.13):** Quellenangaben auf das aktuelle Datenblatt DS40002061B (2020) umgestellt, bisher Ausgabe A (2018). Falsche Seitenzahlen berichtigt, Figure-/Table-Nummern ergänzt, eigene Ergänzungen in Abbildungen benannt, fehlende Quelle zu `ProgrammSpeicher.png` nachgetragen. `AtMega32U4.png` verweist jetzt auf das Datenblatt des ATmega16U4/32U4.
+- **12_AVR_CPU (0.1.5):** Programmspeicher des ATmega328P: Programmcounter 14 Bit statt 22 Bit (`ProgrammSpeicher.png`), 16384 statt 16383 Speicherstellen, $2^{15}$ Byte statt Bit. Neuer Satz, woher die 22 Bit kommen (Adressfeld von `JMP`/`CALL`).
+- **12_AVR_CPU (0.1.5):** Beispiel „Autonome Schwimmplattform“ mit eigenem Foto von 2025 (`Schwimmroboter_2025.png`); das bisherige Bild hatte keine Quellenangabe, die Fußnote dazu fehlte.
+- **05_Standardschaltnetze (0.1.6), 06_FlipFlops (0.1.5):** „Und im ATmega328P?“ zeigt die Abbildungen aus DS40002061B (Figure 24-1 und 14-2, dieselben Dateien wie VL 12/13) statt aus dem Automotive-Datenblatt Atmel-7810, Quellenangaben angepasst. Das ADC-Bild nennt jetzt `ADATE` statt `ADFR`.
+- **Abbildungen neu aus Ausgabe B:** `AVR_ADC.png` (Bit heißt `ADATE`, in Ausgabe A fälschlich `ADFR`), `InterruptVektor.png` (Schreibweise `TIMER2_COMPA` usw.), `SleepModes.png` (Fußnote zu INT0/INT1 entfallen), `PINBelegung.png` (SPDIP).
+
 ## [0.7.43] - 2026-12-16
 
 ### Changed

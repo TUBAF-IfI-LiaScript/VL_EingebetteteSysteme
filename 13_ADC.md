@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.0.10
+version:  0.0.11
 language: de
 narrator: Deutsch Female
 
@@ -196,7 +196,7 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 Im AVR findet sich ein Komperator, der unterschiedliche Eingänge miteinander vergleichen kann:
 Für "+" sind dies die `BANDGAP Reference` und der Eingang `AIN0` und für "-" der Pin `AIN1` sowie alle analogen Eingänge.  
 
-![Bild](./images/13_ADC/AnalogCompAVR.png "Analog Comperator, Seite 243 [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
+![Bild](./images/13_ADC/AnalogCompAVR.png "Analog Comparator, Figure 23-1, Seite 243 [^megaAVR]")<!-- style="width: 85%; max-width: 1000px" -->
 
 Die grundlegende Konfiguration erfolgt über die Konfiguration der Bits / Register :
 
@@ -237,7 +237,7 @@ int main()
 
 > **Hinweis** Um der Diskussion der Interupts nicht vorzugreifen wurde an dieser Stelle per Polling auf das Ergebnis des Comperators zugegriffen. Üblicherweise würde diese mit einer Interupt Service Routine (ISR) realisiert.
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Analog Digital Wandler
 
@@ -393,7 +393,7 @@ Eine Herausforderung liegt in der stabilen Bereitstellung der Referenzspannung f
 | Temperature Sensor Input Channel                    |                                                                                                 |
 | Sleep Mode Noise Canceler                                                    |    Reduzierung des Streuquellen durch einen "Sleepmode" für die CPU                                                                                             |
 
-![Bild](./images/13_ADC/AVR_ADC.png "megaAVR® Data Sheet, Seite 247 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/13_ADC/AVR_ADC.png "Analog-Digital-Wandler, Figure 24-1, Seite 247 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 **Trigger für den Wandlung**
 
@@ -403,9 +403,9 @@ Grundsätzlich sind 3 Modi für die Wandlung möglich:
 + Kontinuierliche Wandlung
 + ereignisgetriebener Start
 
-![Bild](./images/13_ADC/ADCTrigger.png "megaAVR® Data Sheet, Seite 247 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/13_ADC/ADCTrigger.png "Auslöser der Wandlung, Figure 24-2, Seite 248 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-![Bild](./images/13_ADC/TimeLineADC.png "megaAVR® Data Sheet, Seite 250 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/13_ADC/TimeLineADC.png "Zeitverlauf einer Wandlung, Figure 24-5, Seite 250 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 **Ergebnisregister**
 
@@ -450,7 +450,7 @@ style="width: 80%; min-width: 420px; max-width: 720px;"
 
 Beim Zugriff auf ADCL wird das ADCH Register gegenüber Veränderungen vom ADC gesperrt. Erst beim nächsten Auslesen des ADCH-Registers wird diese Sperre wieder aufgehoben. Dadurch ist sichergestellt, dass die Inhalte von ADCL und ADCH immer aus demselben Wandlungsergebnis stammen, selbst wenn der ADC im Hintergrund im Free-Conversion-Mode arbeitet.
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Beispiele
 
@@ -624,7 +624,7 @@ int main(void)
 }
 ```
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Was Sie heute mitnehmen
 

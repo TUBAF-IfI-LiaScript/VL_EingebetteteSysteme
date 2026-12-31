@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Copilot & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.5
+version:  0.1.6
 language: de
 narrator: Deutsch Female
 
@@ -852,9 +852,9 @@ Im Blockschaltbild des Analog-Digital-Wandlers finden Sie fast alles von heute w
 
 Das Blockschaltbild des Analog-Digital-Wandlers aus dem Datenblatt enthält die Bausteine von heute:
 
-![Blockschaltbild des Analog-Digital-Wandlers im ATmega328P](./images/04_Schaltnetze/ADC_atmega.png "Analog-Digital-Wandler des ATmega328P [^3]")<!-- width="70%" -->
+![Blockschaltbild des Analog-Digital-Wandlers im ATmega328P](./images/13_ADC/AVR_ADC.png "Analog-Digital-Wandler des ATmega328P [^3]")<!-- width="70%" -->
 
-[^3]: Microchip Technology: ATmega328P 8-bit AVR Microcontroller Datasheet, Abschnitt „Analog-to-Digital Converter“, Blockschaltbild, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)
+[^3]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, Figure 24-1 „Analog to Digital Converter Block Schematic Operation“, S. 247, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 + **Input MUX:** Der Wandler hat nur einen Messeingang. Ein Multiplexer schaltet einen der Pins ADC0 bis ADC7 oder eine interne Quelle darauf.
 + **MUX Decoder:** Die Kanalnummer steht als Binärzahl in den Bits MUX3 bis MUX0 des Registers `ADMUX`. Ein Dekodierer macht daraus die Steuersignale für den Multiplexer.

@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.1.4
+version:  0.1.5
 language: de
 narrator: Deutsch Female
 
@@ -802,9 +802,9 @@ Jeder einzelne Pin des ATmega328P enthält mehrere der Speicherelemente von heut
 
 Das Datenblatt zeigt die Logik hinter jedem einzelnen Pin $P_{xn}$, zum Beispiel PB5 (Pin 13 auf dem Arduino Uno). Darin stecken vier Speicherelemente: die D-Flip-Flops DDxn und PORTxn sowie ein Latch und ein Flip-Flop im Synchronizer. Ein **Register** wie `PORTB` ist einfach eine Reihe solcher Flip-Flops, eines je Bit (mehr dazu in Vorlesung 08).
 
-![Logik eines IO-Pins im ATmega328P](./images/05_FlipFlops/DFlipFlopsImAVR.png "Logik eines IO-Pins im ATmega328P [^1]")<!-- style="width: 80%; max-width: 760px;" -->
+![Logik eines IO-Pins im ATmega328P](./images/12_AVR_CPU/IO_ATmega.png "Logik eines IO-Pins im ATmega328P [^1]")<!-- style="width: 80%; max-width: 760px;" -->
 
-[^1]: Microchip Technology: ATmega328P 8-bit AVR Microcontroller Datasheet, Abschnitt „I/O-Ports“, Figure „General Digital I/O“, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)
+[^1]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, Figure 14-2 „General Digital I/O“, S. 85, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 + **DDxn** ist ein D-Flip-Flop. Es speichert, ob der Pin Eingang (0) oder Ausgang (1) ist, und wird beim Schreiben des Registers `DDRx` getaktet (WDx). `pinMode(13, OUTPUT)` setzt genau dieses Flip-Flop für PB5.
 + **PORTxn** ist ebenfalls ein D-Flip-Flop. Es speichert den Ausgangswert und übernimmt beim Schreiben von `PORTx` ein Bit vom Datenbus, der Leitung, über die der Prozessor Daten zu den Registern schickt. `digitalWrite(13, HIGH)` landet am Ende in diesem Flip-Flop.

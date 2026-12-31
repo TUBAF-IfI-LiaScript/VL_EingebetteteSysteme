@@ -2,7 +2,7 @@
 
 author:   Sebastian Zug & André Dietrich & Fabian Bär & Claude Code (Opus 5.5)
 email:    sebastian.zug@informatik.tu-freiberg.de & andre.dietrich@informatik.tu-freiberg.de & fabian.baer@student.tu-freiberg.de
-version:  0.0.12
+version:  0.0.13
 language: de
 narrator: Deutsch Female
 
@@ -209,7 +209,7 @@ Eine ISR wird demnach nur dann ausgeführt, wenn
 + das individuelle Maskenbit gesetzt ist
 + der Interrupt (in dem konfigurierten Muster) eintritt
 
-![Bild](./images/13_ADC/AVR_ADC.png "Analog Digital Converter, Seite 243 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/13_ADC/AVR_ADC.png "Analog-Digital-Wandler, Figure 24-1, Seite 247 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 
 ![Bild](./images/14_Timer/ADCSRA.png "ADC Konfigurationsregister, Seite 258 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
@@ -219,9 +219,9 @@ Eine ISR wird demnach nur dann ausgeführt, wenn
                          {{1}}
 ********************************************************************************
 
-![Bild](./images/14_Timer/InterruptVektor.png "Interrupt-Vector-Tabelle, Seite 74 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/InterruptVektor.png "Interrupt-Vektor-Tabelle, Table 12-6, Seite 74 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
-[^1]: Firma Microchip, megaAVR® Data Sheet, Seite 74, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^1]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, Seite 74, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 Im Anschluss wird die Integration der Interrupt-Vektortabelle im Speicher dargestellt.
 
@@ -234,14 +234,14 @@ Der AVR deaktiviert die Ausführung von Interrupts, wenn er eine ISR aktiv ist. 
 
 ![Bild](./images/14_Timer/ADCSRA.png)<!-- style="width: 75%; max-width: 1000px" -->[^3]
 
-[^3]: Firma Microchip, megaAVR® Data Sheet, Seite 258, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^3]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, Seite 258, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 _ADIF is cleared by hardware when executing the corresponding interrupt handling vector. Alternatively, ADIF is cleared by writing a logical one to the flag. Beware that if doing a Read-Modify-Write on ADCSRA, a pending interrupt can be disabled._
 
 > **Merke:** Der "Speichermechanismus" ein und des selben Interrupts ist ein Bit groß. Von anderen Interrupts, die zwischenzeitlich eintreffen kann jeweils ein Auftreten gespeichert werden.
 
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 *******************************************************************************
 
@@ -624,7 +624,7 @@ Der AtMega328 bringt 4 unabhängige Timersysteme mit:
 
 Dabei soll die Aufmerksamkeit zunächst auf dem 16-bit Timer/Zähler liegen.
 
-![Bild](./images/14_Timer/16BitTimerAVR.png "Timer Baustein im AVR Controller, Seite 250 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/16BitTimerAVR.png "16-Bit-Timer im AVR-Controller, Figure 16-1, Seite 121 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 Folgende Fragen müssen wir die Nutzung des Timers beantwortet werden:
 
@@ -633,7 +633,7 @@ Folgende Fragen müssen wir die Nutzung des Timers beantwortet werden:
 + Welche maximalen und die minimalen Schranken des Zähler werden definiert?
 + Wird ein Ausgang geschaltet?
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 #### Timer Modi
 
@@ -641,7 +641,7 @@ Timer-Modi bestimmen das Verhalten des Zählers und der angeschlossenen Ausgäng
 
 **Clear to Compare Mode (CTC)**
 
-![Bild](./images/14_Timer/CTC_mode.png "CTC mode, Seite 141 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/CTC_mode.png "CTC mode, Figure 16-6, Seite 132 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 Die Periode über eine `OCnA` Ausgang ergibt sich entsprechend zu
 
@@ -653,7 +653,7 @@ Der Counter läuft zwei mal durch die Werte bis zum Vergleichsregister `OCRnA`. 
 
 **Fast PWM**
 
-![Bild](./images/14_Timer/FastPWM.png "Fast PWM generation, Seite 141 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/FastPWM.png "Fast PWM generation, Figure 16-7, Seite 133 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 Die Periode des Signals an `OCRnA` wechselt während eines Hochzählens des Counters. Damit kann eine größere Frequenz bei gleicher Auflösung des Timers verglichen mit CTC erreicht werden.
 
@@ -663,13 +663,13 @@ $$
 
 **Phase Correct PWM**
 
-![Bild](./images/14_Timer/PhaseCorrectPWM.png "Phase correct PWM generation, Seite 141 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/PhaseCorrectPWM.png "Phase correct PWM generation, Figure 16-8, Seite 135 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 $$
 f_{OCnA} = \frac{f_{clk_i/o}}{2 \cdot N \cdot (TOP)}
 $$
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 #### Timer-Funktionalität (Normal-Mode)
 
@@ -677,7 +677,7 @@ Für die Umsetzung eines einfachen Timers, der wie im nachfolgenden Beispiel jed
 Sekunde aktiv wird, genügt es einen entsprechenden Vergleichswert zu bestimmen,
 den der Zähler erreicht haben muss.
 
-![Bild](./images/14_Timer/AVRSimpleCounter.png "Counter implementation, Seite 126 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/AVRSimpleCounter.png "Counter implementation, Figure 16-2, Seite 126 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 
 <lia-keep>
@@ -722,13 +722,13 @@ int main(void)
 
 Wir lassen den Controller den Vergleichswert kontinuierlich auslesen. Damit haben wir noch nichts gewonnen, weil der Einsatz der Hardware unser eigentliches System nicht entlastet. Günstiger wäre es, wenn wir ausgehend von unseren Zählerzuständen gleich eine Schaltung des Ausganges vornehmen würden.
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 #### Compare Mode
 
 Wir verknüpfen unseren Timer im Comparemodus mit einem entsprechenden Ausgang und stellen damit sicher, dass wir die Ausgabe ohne entsprechende Ansteuerung im Hauptprogramm aktivieren.
 
-![Bild](./images/14_Timer/AVR_CompareOutput.png "Outputmode des Timerbausteins, Seite 126, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/AVR_CompareOutput.png "Output Compare Unit des Timerbausteins, Figure 16-4, Seite 129 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 > **Frage:** Welchen physischen Pin des Controllers können wir mit unserem Timer 1 ansteuern?
 
@@ -828,11 +828,11 @@ int main(void){
 
 > Timer1, Fast PWM (8-bit), Mode 5, non-inverting, Prescaler /8
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 #### Capture Mode
 
-![Bild](./images/14_Timer/AVR_Capture_Unit.png "Capture Mode, Seite, 126, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/AVR_Capture_Unit.png "Capture Mode, Figure 16-3, Seite 127 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 
 ```cpp       avrlibc.cpp
@@ -888,7 +888,7 @@ Zähler |    +       +
 
 > **Problem:** Wie groß ist das maximal darstellbare Zahlenintervall?
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ### Anwendungen
 
@@ -897,7 +897,7 @@ Zähler |    +       +
 
 **Eingangszähler**
 
-![Bild](./images/14_Timer/16BitTimerAVR.png "Übersicht Timermodul Seite 250, [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
+![Bild](./images/14_Timer/16BitTimerAVR.png "16-Bit-Timer im AVR-Controller, Figure 16-1, Seite 121 [^megaAVR]")<!-- style="width: 75%; max-width: 1000px" -->
 
 Wir wollen einen Eingangszähler entwerfen, der die Ereignisse als Zählerimpulse betrachtet und zusätzlich mit einem Schwellwert vergleicht.
 
@@ -999,7 +999,7 @@ int main(void){
 
 ********************************************************************************
 
-[^megaAVR]: Firma Microchip, megaAVR® Data Sheet, [Link](http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061A.pdf)
+[^megaAVR]: © Microchip Technology Inc., ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR® Data Sheet, DS40002061B, 2020, [Link](https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
 
 ## Was Sie heute mitnehmen
 
